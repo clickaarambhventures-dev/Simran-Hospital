@@ -2,6 +2,13 @@ import { ConsultationMode, Doctor, SlotPeriod } from '../data/doctors';
 
 export const APPOINTMENTS_STORAGE_KEY = 'simran_demo_appointments';
 
+export type AppointmentStatus =
+  | 'Pending'
+  | 'Confirmed'
+  | 'Checked-In'
+  | 'Completed'
+  | 'Cancelled';
+
 export interface DemoAppointment {
   id: string;
   referenceId: string;
@@ -17,6 +24,7 @@ export interface DemoAppointment {
   phone: string;
   email?: string;
   notes?: string;
+  status: AppointmentStatus;
   createdAt: string;
 }
 
@@ -69,18 +77,25 @@ export function getAppointments(): DemoAppointment[] {
     const raw = window.localStorage.getItem(APPOINTMENTS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => ({
+      ...item,
+      status: item.status || 'Confirmed',
+    }));
   } catch {
     return [];
   }
 }
 
 export function saveAppointment(
-  payload: Omit<DemoAppointment, 'id' | 'referenceId' | 'createdAt'>
+  payload: Omit<DemoAppointment, 'id' | 'referenceId' | 'createdAt' | 'status'> & {
+    status?: AppointmentStatus;
+  }
 ): DemoAppointment {
   const existing = getAppointments();
   const newAppt: DemoAppointment = {
     ...payload,
+    status: payload.status || 'Confirmed',
     id: `appt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     referenceId: `SMR-${Math.floor(100000 + Math.random() * 900000)}`,
     createdAt: new Date().toISOString(),
@@ -91,6 +106,15 @@ export function saveAppointment(
     window.dispatchEvent(new CustomEvent('simran-appointments-updated'));
   }
   return newAppt;
+}
+
+export function updateAppointmentStatus(id: string, status: AppointmentStatus): void {
+  const existing = getAppointments();
+  const updated = existing.map((a) => (a.id === id ? { ...a, status } : a));
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('simran-appointments-updated'));
+  }
 }
 
 export function cancelAppointment(id: string): void {
@@ -121,11 +145,15 @@ export function getDoctorDaySchedule(
   const allAppts = appointmentsOverride ?? getAppointments();
   const userBookedForDay = new Set(
     allAppts
-      .filter((a) => a.doctorId === doctor.id && a.date === dateStr)
+      .filter(
+        (a) =>
+          a.doctorId === doctor.id &&
+          a.date === dateStr &&
+          a.status !== 'Cancelled'
+      )
       .map((a) => a.timeSlot)
   );
 
-  // Deterministic pre-booked pattern shifted subtly by day-of-month
   const daySeed = dateObj.getDate();
 
   const slots: ComputedSlot[] = doctor.timeSlots.map((slot, index) => {
@@ -137,7 +165,6 @@ export function getDoctorDaySchedule(
         (index + (daySeed % 2)) % doctor.timeSlots.length
       ) && doctor.bookedSlotsPattern.includes(index);
 
-    // Simpler deterministic check: pre-book specific indices on alternating days
     const deterministicBusy =
       doctor.bookedSlotsPattern.includes(index) && (daySeed + index) % 2 === 0;
 

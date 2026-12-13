@@ -211,19 +211,19 @@ export const ContactPage: React.FC = () => {
                 <span>
                   <strong className="text-[#004448]">Simran Hospital Main Campus</strong>
                   <br />
-                  Plot 14, Healthcare Sector Avenue, Simran City — 110001
+                  Shokhara, Barauni, District Begusarai, N.H. - 28, Bihar – 851112
                 </span>
               </p>
               <p className="flex items-center gap-2.5">
                 <Phone className="w-5 h-5 text-[#f1624b] shrink-0" />
                 <span>
-                  <strong>24x7 Helpline:</strong> +91 98000 00000
+                  <strong>24x7 Helpline:</strong> +91 90655 17126
                 </span>
               </p>
               <p className="flex items-center gap-2.5">
                 <Mail className="w-5 h-5 text-[#006c28] shrink-0" />
                 <span>
-                  <strong>Email:</strong> info@simranhospital.com
+                  <strong>Email:</strong> info@simranhospital.in • <strong>Website:</strong> simranhospital.in
                 </span>
               </p>
             </div>
@@ -238,7 +238,7 @@ export const ContactPage: React.FC = () => {
             <div className="p-5">
               <p className="text-xs font-bold uppercase text-[#006c28]">Visitor Directions</p>
               <p className="text-xs text-[#666666] mt-1 leading-relaxed">
-                Accessible via Healthcare Sector Avenue with dedicated basement valet parking, wheelchair-friendly entry ramps, and 24x7 Emergency Ambulance Bay.
+                Directly accessible on N.H. - 28 at Shokhara, Barauni, Begusarai with 24x7 Emergency &amp; Trauma Bay access and patient parking.
               </p>
             </div>
           </div>

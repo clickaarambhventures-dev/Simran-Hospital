@@ -28,7 +28,7 @@ export const ParamedicsPage: React.FC = () => {
             {
               title: 'Critical Care & ICU Nursing Fellowship',
               duration: '6 Months Clinical Rotation',
-              desc: 'Ventilator care, arterial line monitoring, sepsis bundle adherence, and infection control training in our 85-bed ICU.',
+              desc: 'Ventilator care, arterial line monitoring, sepsis bundle adherence, and infection control training in our 20+ bed ICU.',
             },
             {
               title: 'Emergency Trauma & ACLS Paramedic Program',
@@ -120,7 +120,7 @@ export const CareersPage: React.FC = () => {
             <div>
               <h2 className="text-base font-bold text-[#004448]">Current Openings</h2>
               <p className="text-xs text-[#666666]">
-                Apply online or email your CV directly to <strong>careers@simranhospital.com</strong>
+                Apply online or email your CV directly to <strong>careers@simranhospital.in</strong>
               </p>
             </div>
           </div>

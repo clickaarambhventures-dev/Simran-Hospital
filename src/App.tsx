@@ -15,6 +15,8 @@ import { OverviewPage } from './pages/OverviewPage';
 import { NewsMediaPage } from './pages/NewsMediaPage';
 import { ContactPage } from './pages/ContactPage';
 import { CareersPage, ParamedicsPage } from './pages/ParamedicsCareersPage';
+import { ReceptionLoginPage } from './pages/ReceptionLoginPage';
+import { NewsPortalPage } from './pages/NewsPortalPage';
 
 const AppShell: React.FC = () => {
   const location = useLocation();
@@ -72,6 +74,19 @@ const AppShell: React.FC = () => {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [location.pathname, location.hash]);
+
+  const isStandaloneWindow =
+    location.pathname === '/reception-login' ||
+    location.pathname === '/news-media-portal';
+
+  if (isStandaloneWindow) {
+    return (
+      <Routes location={location}>
+        <Route path="/reception-login" element={<ReceptionLoginPage />} />
+        <Route path="/news-media-portal" element={<NewsPortalPage />} />
+      </Routes>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

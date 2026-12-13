@@ -15,8 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import { SimranLogo } from './SimranLogo';
-import { CENTRES_OF_EXCELLENCE, OTHER_SPECIALTIES } from '../data/specialties';
-import { DOCTORS } from '../data/doctors';
+import {
+  ACTIVE_POSTER_DEPARTMENTS,
+  UPCOMING_DEPARTMENTS,
+} from '../data/specialties';
+import { DOCTORS, SHOW_DOCTOR_DIRECTORY } from '../data/doctors';
 import { HEALTH_PACKAGES } from '../data/packages';
 import { SMOOTH_EASE } from './MotionPrimitives';
 
@@ -30,18 +33,20 @@ const ABOUT_LINKS = [
 ];
 
 const UPDATES_LINKS = [
-  { label: 'News & Announcements', to: '/news-and-media#news' },
-  { label: 'Health Camps & Events', to: '/news-and-media#events' },
-  { label: 'Doctor Health Blogs', to: '/news-and-media#blog' },
-  { label: 'Patient Speaks', to: '/news-and-media#testimonials' },
-  { label: 'Corporate Overview Film', to: '/news-and-media#corporate-video' },
+  { label: 'News & Announcements', to: '/news-and-media#news', external: false },
+  { label: 'Health Camps & Events', to: '/news-and-media#events', external: false },
+  { label: 'Doctor Health Blogs', to: '/news-and-media#blog', external: false },
+  { label: 'Patient Speaks', to: '/news-and-media#testimonials', external: false },
+  { label: 'Corporate Overview Film', to: '/news-and-media#corporate-video', external: false },
+  { label: 'News & Media Window ↗', to: '/news-media-portal', external: true },
 ];
 
 const CONTACT_LINKS = [
-  { label: 'Contact & Campus Location', to: '/contact-us' },
-  { label: 'Ask an Expert', to: '/contact-us?tab=expert' },
-  { label: 'Patient Feedback', to: '/contact-us?tab=feedback' },
-  { label: 'Careers at Simran', to: '/careers' },
+  { label: 'Contact & Campus Location', to: '/contact-us', external: false },
+  { label: 'Ask an Expert', to: '/contact-us?tab=expert', external: false },
+  { label: 'Patient Feedback', to: '/contact-us?tab=feedback', external: false },
+  { label: 'Careers at Simran', to: '/careers', external: false },
+  { label: 'Reception Login ↗', to: '/reception-login', external: true },
 ];
 
 export const Header: React.FC = () => {
@@ -96,22 +101,24 @@ export const Header: React.FC = () => {
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const allSpecs = [...CENTRES_OF_EXCELLENCE, ...OTHER_SPECIALTIES];
+    const allSpecs = [...ACTIVE_POSTER_DEPARTMENTS, ...UPCOMING_DEPARTMENTS];
 
     if (!q) {
       return [
-        ...allSpecs.slice(0, 3).map((s) => ({
-          type: 'Centre',
+        ...ACTIVE_POSTER_DEPARTMENTS.slice(0, 4).map((s) => ({
+          type: 'Department',
           title: s.title,
-          subtitle: s.tagline,
+          subtitle: s.posterSubtitle || s.tagline,
           to: `/centres-of-excellence/${s.slug}`,
         })),
-        ...DOCTORS.slice(0, 3).map((d) => ({
-          type: 'Doctor',
-          title: d.name,
-          subtitle: `${d.specialty} • ${d.experience}`,
-          to: `/find-a-doctor?q=${encodeURIComponent(d.name)}`,
-        })),
+        ...(SHOW_DOCTOR_DIRECTORY
+          ? DOCTORS.slice(0, 3).map((d) => ({
+              type: 'Doctor',
+              title: d.name,
+              subtitle: `${d.specialty} • ${d.experience}`,
+              to: `/find-a-doctor?q=${encodeURIComponent(d.name)}`,
+            }))
+          : []),
         ...HEALTH_PACKAGES.slice(0, 2).map((p) => ({
           type: 'Package',
           title: p.name,
@@ -125,30 +132,33 @@ export const Header: React.FC = () => {
       .filter(
         (s) =>
           s.title.toLowerCase().includes(q) ||
+          (s.posterSubtitle && s.posterSubtitle.toLowerCase().includes(q)) ||
           s.summary.toLowerCase().includes(q) ||
           s.procedures.some((p) => p.toLowerCase().includes(q))
       )
-      .slice(0, 4)
+      .slice(0, 5)
       .map((s) => ({
-        type: 'Centre',
+        type: s.isActivePosterDept ? 'Department' : 'Soon',
         title: s.title,
-        subtitle: s.tagline,
+        subtitle: s.posterSubtitle || s.tagline,
         to: `/centres-of-excellence/${s.slug}`,
       }));
 
-    const matchedDoctors = DOCTORS.filter(
-      (d) =>
-        d.name.toLowerCase().includes(q) ||
-        d.specialty.toLowerCase().includes(q) ||
-        d.expertise.some((e) => e.toLowerCase().includes(q))
-    )
-      .slice(0, 4)
-      .map((d) => ({
-        type: 'Doctor',
-        title: d.name,
-        subtitle: `${d.specialty} • ${d.opdTiming}`,
-        to: `/find-a-doctor?q=${encodeURIComponent(d.name)}`,
-      }));
+    const matchedDoctors = SHOW_DOCTOR_DIRECTORY
+      ? DOCTORS.filter(
+          (d) =>
+            d.name.toLowerCase().includes(q) ||
+            d.specialty.toLowerCase().includes(q) ||
+            d.expertise.some((e) => e.toLowerCase().includes(q))
+        )
+          .slice(0, 4)
+          .map((d) => ({
+            type: 'Doctor',
+            title: d.name,
+            subtitle: `${d.specialty} • ${d.opdTiming}`,
+            to: `/find-a-doctor?q=${encodeURIComponent(d.name)}`,
+          }))
+      : [];
 
     const matchedPackages = HEALTH_PACKAGES.filter(
       (p) =>
@@ -183,18 +193,18 @@ export const Header: React.FC = () => {
           <div className="max-w-[1240px] mx-auto px-4 h-8 flex items-center justify-between text-[11px] font-medium text-[#666666]">
             <div className="flex items-center gap-4">
               <a
-                href="tel:+919800000000"
+                href="tel:+919065517126"
                 className="inline-flex items-center gap-1.5 text-[#f1624b] font-bold hover:text-[#e53d34] transition-colors"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#e53d34] animate-pulse" />
-                24x7 Emergency: +91 98000 00000
+                24x7 Emergency: +91 90655 17126
               </a>
               <a
-                href="mailto:info@simranhospital.com"
+                href="mailto:info@simranhospital.in"
                 className="hidden sm:inline-flex items-center gap-1.5 hover:text-[#006c28] transition-colors"
               >
                 <Mail className="w-3 h-3 text-[#006c28]" />
-                info@simranhospital.com
+                info@simranhospital.in
               </a>
             </div>
             <div className="flex items-center gap-4">
@@ -285,35 +295,41 @@ export const Header: React.FC = () => {
                       className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-[620px] z-50"
                     >
                       <div className="bg-white rounded-2xl shadow-2xl border border-black/6 p-5 grid grid-cols-12 gap-4">
-                        <div className="col-span-8">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-[#868686] px-2 mb-2">
-                            Centres of Excellence
+                        <div className="col-span-6">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-[#006c28] px-2 mb-2">
+                            Active Departments (6)
                           </p>
-                          <div className="grid grid-cols-2 gap-1">
-                            {CENTRES_OF_EXCELLENCE.map((c) => (
+                          <div className="space-y-1">
+                            {ACTIVE_POSTER_DEPARTMENTS.map((c) => (
                               <Link
                                 key={c.slug}
                                 to={`/centres-of-excellence/${c.slug}`}
-                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#004448] hover:bg-[#006c28]/8 hover:text-[#006c28] transition-colors truncate"
+                                className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#004448] hover:bg-[#006c28]/8 hover:text-[#006c28] transition-colors"
                               >
-                                {c.shortTitle}
+                                <span>{c.title}</span>
+                                <span className="text-[10px] text-[#868686] font-normal">
+                                  {c.posterSubtitle}
+                                </span>
                               </Link>
                             ))}
                           </div>
                         </div>
-                        <div className="col-span-4 border-l border-black/6 pl-4 flex flex-col justify-between">
+                        <div className="col-span-6 border-l border-black/6 pl-4 flex flex-col justify-between">
                           <div>
                             <p className="text-[10px] font-bold uppercase tracking-widest text-[#868686] px-2 mb-2">
-                              Specialties
+                              Soon to be Updated
                             </p>
-                            <div className="space-y-1">
-                              {OTHER_SPECIALTIES.map((s) => (
+                            <div className="grid grid-cols-2 gap-1">
+                              {UPCOMING_DEPARTMENTS.slice(0, 8).map((s) => (
                                 <Link
                                   key={s.slug}
                                   to={`/centres-of-excellence/${s.slug}`}
-                                  className="block px-2 py-1.5 rounded-lg text-xs font-semibold text-[#004448] hover:bg-[#006c28]/8 hover:text-[#006c28] transition-colors"
+                                  className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-[#666666] hover:bg-[#f4faf5] hover:text-[#006c28] transition-colors"
                                 >
-                                  {s.shortTitle}
+                                  <span className="truncate">{s.shortTitle}</span>
+                                  <span className="shrink-0 px-1.5 py-0.2 rounded bg-[#f1f1f1] text-[9px] font-bold text-[#666666]">
+                                    Soon
+                                  </span>
                                 </Link>
                               ))}
                             </div>
@@ -322,7 +338,7 @@ export const Header: React.FC = () => {
                             to="/centres-of-excellence"
                             className="mt-3 inline-flex items-center gap-1 px-2 text-xs font-bold text-[#006c28] hover:underline"
                           >
-                            View All 16 <ArrowRight className="w-3.5 h-3.5" />
+                            View All Departments <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
                         </div>
                       </div>
@@ -331,13 +347,15 @@ export const Header: React.FC = () => {
                 </AnimatePresence>
               </div>
 
-              {/* Doctors */}
-              <Link
-                to="/find-a-doctor"
-                className="px-3 py-2 rounded-full hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
-              >
-                Doctors
-              </Link>
+              {/* Doctors (hidden while doctor directory is being updated) */}
+              {SHOW_DOCTOR_DIRECTORY && (
+                <Link
+                  to="/find-a-doctor"
+                  className="px-3 py-2 rounded-full hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
+                >
+                  Doctors
+                </Link>
+              )}
 
               {/* Packages */}
               <Link
@@ -373,6 +391,8 @@ export const Header: React.FC = () => {
                           <Link
                             key={item.label}
                             to={item.to}
+                            target={item.external ? '_blank' : undefined}
+                            rel={item.external ? 'noopener noreferrer' : undefined}
                             className="block px-3.5 py-2 rounded-xl text-xs font-semibold text-[#004448] hover:bg-[#006c28]/8 hover:text-[#006c28] transition-colors"
                           >
                             {item.label}
@@ -410,6 +430,8 @@ export const Header: React.FC = () => {
                           <Link
                             key={item.label}
                             to={item.to}
+                            target={item.external ? '_blank' : undefined}
+                            rel={item.external ? 'noopener noreferrer' : undefined}
                             className="block px-3.5 py-2 rounded-xl text-xs font-semibold text-[#004448] hover:bg-[#006c28]/8 hover:text-[#006c28] transition-colors"
                           >
                             {item.label}
@@ -434,12 +456,14 @@ export const Header: React.FC = () => {
                 <Search className="w-4 h-4" />
               </button>
 
-              <Link
-                to="/find-a-doctor"
-                className="px-3.5 py-2 rounded-full text-xs font-bold text-[#004448] hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
-              >
-                Find a Doctor
-              </Link>
+              {SHOW_DOCTOR_DIRECTORY && (
+                <Link
+                  to="/find-a-doctor"
+                  className="px-3.5 py-2 rounded-full text-xs font-bold text-[#004448] hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
+                >
+                  Find a Doctor
+                </Link>
+              )}
 
               <Link
                 to="/book-an-appointment"
@@ -510,7 +534,7 @@ export const Header: React.FC = () => {
                       handleSearchNavigate(searchResults[0].to);
                     }
                   }}
-                  placeholder="Search doctors, centres, treatments, or lab packages..."
+                  placeholder="Search departments, treatments, or lab packages..."
                   className="flex-1 text-sm text-[#004448] placeholder-[#868686] focus:outline-none"
                 />
                 <button
@@ -555,14 +579,10 @@ export const Header: React.FC = () => {
                     No direct match for &ldquo;{searchQuery}&rdquo;.{' '}
                     <button
                       type="button"
-                      onClick={() =>
-                        handleSearchNavigate(
-                          `/find-a-doctor?q=${encodeURIComponent(searchQuery.trim())}`
-                        )
-                      }
+                      onClick={() => handleSearchNavigate('/centres-of-excellence')}
                       className="text-[#006c28] font-bold hover:underline"
                     >
-                      Search in Doctor Directory
+                      Browse All Departments
                     </button>
                   </div>
                 )}
@@ -614,14 +634,25 @@ export const Header: React.FC = () => {
               </div>
 
               <div className="p-3 grid grid-cols-2 gap-2 border-b border-black/6 bg-[#f8fafb]">
-                <Link
-                  to="/find-a-doctor"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white border border-black/8 text-[#004448] text-xs font-bold"
-                >
-                  <Stethoscope className="w-3.5 h-3.5 text-[#006c28]" />
-                  Find Doctor
-                </Link>
+                {SHOW_DOCTOR_DIRECTORY ? (
+                  <Link
+                    to="/find-a-doctor"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white border border-black/8 text-[#004448] text-xs font-bold"
+                  >
+                    <Stethoscope className="w-3.5 h-3.5 text-[#006c28]" />
+                    Find Doctor
+                  </Link>
+                ) : (
+                  <Link
+                    to="/centres-of-excellence"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white border border-black/8 text-[#004448] text-xs font-bold"
+                  >
+                    <Stethoscope className="w-3.5 h-3.5 text-[#006c28]" />
+                    Departments
+                  </Link>
+                )}
                 <Link
                   to="/health-lab-packages"
                   onClick={() => setMobileOpen(false)}
@@ -645,11 +676,14 @@ export const Header: React.FC = () => {
                   { key: 'about', label: 'About Simran', items: ABOUT_LINKS },
                   {
                     key: 'centres',
-                    label: 'Centres & Specialties',
-                    items: [...CENTRES_OF_EXCELLENCE, ...OTHER_SPECIALTIES].map((c) => ({
-                      label: c.title,
-                      to: `/centres-of-excellence/${c.slug}`,
-                    })),
+                    label: 'Departments',
+                    items: [
+                      ...ACTIVE_POSTER_DEPARTMENTS.map((c) => ({
+                        label: c.title,
+                        to: `/centres-of-excellence/${c.slug}`,
+                      })),
+                      { label: 'Upcoming Specialties (Soon)', to: '/centres-of-excellence' },
+                    ],
                   },
                   { key: 'updates', label: 'News & Stories', items: UPDATES_LINKS },
                   { key: 'contact', label: 'Contact & Care', items: CONTACT_LINKS },
@@ -689,11 +723,11 @@ export const Header: React.FC = () => {
 
               <div className="p-4 bg-[#f8fafb] border-t border-black/6 space-y-2">
                 <a
-                  href="tel:+919800000000"
+                  href="tel:+919065517126"
                   className="flex items-center gap-2 text-xs font-bold text-[#f1624b]"
                 >
                   <Phone className="w-3.5 h-3.5" />
-                  24x7 Helpline: +91 98000 00000
+                  24x7 Helpline: +91 90655 17126
                 </a>
                 <Link
                   to="/book-an-appointment"

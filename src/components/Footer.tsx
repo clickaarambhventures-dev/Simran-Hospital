@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { SimranLogo } from './SimranLogo';
 import { SMOOTH_EASE } from './MotionPrimitives';
+import { ACTIVE_POSTER_DEPARTMENTS } from '../data/specialties';
+import { SHOW_DOCTOR_DIRECTORY } from '../data/doctors';
 
 export const Footer: React.FC = () => {
   const [pricingModal, setPricingModal] = useState<'implant' | 'stent' | null>(null);
@@ -26,19 +28,19 @@ export const Footer: React.FC = () => {
       <div className="footer-green-strip text-white py-4">
         <div className="max-w-[1240px] mx-auto px-4 flex flex-wrap items-center justify-center gap-5 md:gap-10 text-xs sm:text-sm font-semibold">
           <a
-            href="tel:+919800000000"
+            href="tel:+919065517126"
             className="inline-flex items-center gap-2 hover:underline underline-offset-4"
           >
             <Phone className="w-4 h-4 opacity-90" />
-            <span>24x7 Helpline: +91 98000 00000</span>
+            <span>24x7 Helpline: +91 90655 17126</span>
           </a>
           <span className="hidden md:inline text-white/40">|</span>
           <a
-            href="mailto:info@simranhospital.com"
+            href="mailto:info@simranhospital.in"
             className="inline-flex items-center gap-2 hover:underline underline-offset-4"
           >
             <Mail className="w-4 h-4 opacity-90" />
-            <span>info@simranhospital.com</span>
+            <span>info@simranhospital.in</span>
           </a>
           <span className="hidden md:inline text-white/40">|</span>
           <Link
@@ -59,7 +61,7 @@ export const Footer: React.FC = () => {
             <SimranLogo compact />
           </div>
           <p className="text-xs text-[#666666] leading-relaxed mb-5">
-            350-bed multi-specialty tertiary care hospital committed to ethical clinical excellence and compassionate healing.
+            80+ bed multi-specialty hospital offering treatment at CGHS rates — affordable healthcare for everyone.
           </p>
 
           <div className="flex flex-col gap-2">
@@ -99,31 +101,30 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Col 2: Centres */}
+        {/* Col 2: Active Departments */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-widest text-[#004448] mb-4">
-            Centres
+            Departments
           </h3>
           <ul className="space-y-2.5 text-sm text-[#666666]">
-            {[
-              { label: 'Simran Advanced Heart Centre', slug: 'simran-advanced-heart-centre' },
-              { label: 'Bone & Joints', slug: 'simran-centre-for-bone-and-joints' },
-              { label: 'Neurosurgery', slug: 'simran-centre-for-neurosurgery' },
-              { label: 'Critical Care (ICU)', slug: 'simran-centre-for-critical-care' },
-              { label: 'Gastroenterology', slug: 'simran-centre-for-gastroenterology' },
-              { label: 'Renal Disease & Urology', slug: 'simran-centre-for-renal-disease-and-urology' },
-              { label: 'Gynaecology & Obstetric', slug: 'gynaecology-and-obstetric' },
-              { label: 'Emergency & Trauma', slug: 'emergency-and-trauma-centre' },
-            ].map((item) => (
-              <li key={item.slug}>
+            {ACTIVE_POSTER_DEPARTMENTS.map((dept) => (
+              <li key={dept.slug}>
                 <Link
-                  to={`/centres-of-excellence/${item.slug}`}
+                  to={`/centres-of-excellence/${dept.slug}`}
                   className="hover:text-[#006c28] hover:underline underline-offset-4 transition-colors"
                 >
-                  {item.label}
+                  {dept.title}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                to="/centres-of-excellence"
+                className="text-xs font-bold text-[#006c28] hover:underline underline-offset-4"
+              >
+                Other Specialties (Soon)
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -138,11 +139,13 @@ export const Footer: React.FC = () => {
                 Book an Appointment
               </Link>
             </li>
-            <li>
-              <Link to="/find-a-doctor" className="hover:text-[#006c28] hover:underline underline-offset-4">
-                Find a Specialist Doctor
-              </Link>
-            </li>
+            {SHOW_DOCTOR_DIRECTORY && (
+              <li>
+                <Link to="/find-a-doctor" className="hover:text-[#006c28] hover:underline underline-offset-4">
+                  Find a Specialist Doctor
+                </Link>
+              </li>
+            )}
             <li>
               <Link to="/health-lab-packages" className="hover:text-[#006c28] hover:underline underline-offset-4">
                 Health &amp; Lab Packages
@@ -168,6 +171,26 @@ export const Footer: React.FC = () => {
                 Careers
               </Link>
             </li>
+            <li>
+              <Link
+                to="/reception-login"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#006c28] hover:underline underline-offset-4"
+              >
+                Reception Login ↗
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/news-media-portal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#006c28] hover:underline underline-offset-4"
+              >
+                News &amp; Media Window ↗
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -182,21 +205,21 @@ export const Footer: React.FC = () => {
               <span>
                 <strong className="text-[#004448]">Simran Hospital</strong>
                 <br />
-                Plot 14, Healthcare Sector Avenue,
+                Shokhara, Barauni, District Begusarai,
                 <br />
-                Simran City — 110001
+                N.H. - 28, Bihar – 851112
               </span>
             </p>
             <p className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-[#f1624b] shrink-0" />
-              <a href="tel:+919800000000" className="hover:text-[#006c28] font-semibold">
-                +91 98000 00000
+              <a href="tel:+919065517126" className="hover:text-[#006c28] font-semibold">
+                +91 90655 17126
               </a>
             </p>
             <p className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-[#006c28] shrink-0" />
-              <a href="mailto:info@simranhospital.com" className="hover:text-[#006c28]">
-                info@simranhospital.com
+              <a href="mailto:info@simranhospital.in" className="hover:text-[#006c28]">
+                info@simranhospital.in
               </a>
             </p>
           </div>
@@ -395,8 +418,10 @@ export const Footer: React.FC = () => {
                     {[
                       { label: 'Home', to: '/' },
                       { label: 'About Us', to: '/overview' },
-                      { label: 'Centres of Excellence', to: '/centres-of-excellence' },
-                      { label: 'Find a Doctor', to: '/find-a-doctor' },
+                      { label: 'Departments & Centres', to: '/centres-of-excellence' },
+                      ...(SHOW_DOCTOR_DIRECTORY
+                        ? [{ label: 'Find a Doctor', to: '/find-a-doctor' }]
+                        : []),
                       { label: 'Book Appointment', to: '/book-an-appointment' },
                       { label: 'Health/Lab Packages', to: '/health-lab-packages' },
                       { label: 'News & Media', to: '/news-and-media' },

@@ -1,3 +1,6 @@
+// Toggle to true once verified individual doctor profiles are ready to publish publicly
+export const SHOW_DOCTOR_DIRECTORY = false;
+
 export type ConsultationMode = 'In-Person OPD' | 'Video Consult';
 export type SlotPeriod = 'Morning' | 'Afternoon' | 'Evening';
 

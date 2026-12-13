@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { SMOOTH_EASE } from './MotionPrimitives';
+import { SHOW_DOCTOR_DIRECTORY } from '../data/doctors';
 
 interface ChatMessage {
   sender: 'bot' | 'user';
@@ -69,7 +70,7 @@ export const FloatingWidgets: React.FC = () => {
         { sender: 'user', text: 'Find a Doctor' },
         {
           sender: 'bot',
-          text: 'Browse 120+ specialists across Heart, Neuro, Ortho, Gastro, Maternity & more.',
+          text: 'Browse 15+ specialists across Heart, Neuro, Ortho, Gastro, Maternity & more.',
           actionLabel: 'Browse Doctors Directory',
           actionTo: '/find-a-doctor',
         },
@@ -91,7 +92,7 @@ export const FloatingWidgets: React.FC = () => {
         { sender: 'user', text: '24x7 Emergency Help' },
         {
           sender: 'bot',
-          text: 'For immediate Emergency or ACLS Ambulance dispatch, call +91 98000 00000.',
+          text: 'For immediate Emergency or Trauma support, call +91 90655 17126.',
           actionLabel: 'View Emergency Centre',
           actionTo: '/centres-of-excellence/emergency-and-trauma-centre',
         },
@@ -107,7 +108,7 @@ export const FloatingWidgets: React.FC = () => {
     const lower = trimmed.toLowerCase();
     let reply: ChatMessage = {
       sender: 'bot',
-      text: 'Our patient coordinator is available at +91 98000 00000, or you can send us an inquiry directly.',
+      text: 'Our patient coordinator is available at +91 90655 17126, or you can send us an inquiry directly.',
       actionLabel: 'Contact Patient Desk',
       actionTo: '/contact-us',
     };
@@ -119,12 +120,19 @@ export const FloatingWidgets: React.FC = () => {
         actionTo: '/book-an-appointment',
       };
     } else if (lower.includes('doctor') || lower.includes('cardio') || lower.includes('ortho')) {
-      reply = {
-        sender: 'bot',
-        text: 'Check doctor OPD schedules and profiles in our directory.',
-        actionLabel: 'Find a Doctor',
-        actionTo: '/find-a-doctor',
-      };
+      reply = SHOW_DOCTOR_DIRECTORY
+        ? {
+            sender: 'bot',
+            text: 'Check doctor OPD schedules and profiles in our directory.',
+            actionLabel: 'Find a Doctor',
+            actionTo: '/find-a-doctor',
+          }
+        : {
+            sender: 'bot',
+            text: 'Doctor profiles are updating soon. You can book a department OPD consultation directly online.',
+            actionLabel: 'Book Appointment',
+            actionTo: '/book-an-appointment',
+          };
     } else if (lower.includes('lab') || lower.includes('package') || lower.includes('test')) {
       reply = {
         sender: 'bot',
@@ -205,13 +213,15 @@ export const FloatingWidgets: React.FC = () => {
               >
                 <CalendarCheck className="w-3 h-3" /> Appointment
               </button>
-              <button
-                type="button"
-                onClick={() => handleQuickReply('doctor')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f1f1f1] hover:bg-[#006c28] hover:text-white text-[11px] font-semibold transition-colors"
-              >
-                <UserSearch className="w-3 h-3" /> Find a Doctor
-              </button>
+              {SHOW_DOCTOR_DIRECTORY && (
+                <button
+                  type="button"
+                  onClick={() => handleQuickReply('doctor')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f1f1f1] hover:bg-[#006c28] hover:text-white text-[11px] font-semibold transition-colors"
+                >
+                  <UserSearch className="w-3 h-3" /> Find a Doctor
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => handleQuickReply('packages')}

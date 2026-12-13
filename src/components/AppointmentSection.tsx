@@ -8,10 +8,16 @@ import {
   Clock,
   Sparkles,
   UserRound,
-  Video,
   X,
 } from 'lucide-react';
-import { ConsultationMode, DOCTORS, Doctor, SlotPeriod } from '../data/doctors';
+import {
+  ConsultationMode,
+  DOCTORS,
+  Doctor,
+  SHOW_DOCTOR_DIRECTORY,
+  SlotPeriod,
+} from '../data/doctors';
+import { ACTIVE_POSTER_DEPARTMENTS } from '../data/specialties';
 import {
   DemoAppointment,
   addDays,
@@ -19,16 +25,17 @@ import {
   formatFriendlyDate,
   getAppointments,
   getDoctorDaySchedule,
-  getNextAvailableSlot,
   parseDateKey,
   saveAppointment,
 } from '../utils/appointmentStorage';
+import { SpecialtyIcon } from './SpecialtyVisual';
 import { Reveal, SMOOTH_EASE } from './MotionPrimitives';
 
 const PERIOD_FILTERS: ('All' | SlotPeriod)[] = ['All', 'Morning', 'Afternoon', 'Evening'];
 
 interface QuickBookTarget {
   doctor: Doctor;
+  departmentTitle: string;
   dateStr: string;
   timeSlot: string;
   period: SlotPeriod;
@@ -37,7 +44,9 @@ interface QuickBookTarget {
 export const AppointmentSection: React.FC = () => {
   const todayStr = formatDateKey(new Date());
   const [selectedDate, setSelectedDate] = useState(todayStr);
-  const [selectedSpecialty, setSelectedSpecialty] = useState('All');
+  const [selectedDepartment, setSelectedDepartment] = useState<string>(
+    ACTIVE_POSTER_DEPARTMENTS[0].title
+  );
   const [availableOnly, setAvailableOnly] = useState(true);
   const [periodFilter, setPeriodFilter] = useState<'All' | SlotPeriod>('All');
   const [appointments, setAppointments] = useState<DemoAppointment[]>(() => getAppointments());
@@ -58,9 +67,8 @@ export const AppointmentSection: React.FC = () => {
     };
   }, []);
 
-  const specialtyOptions = useMemo(() => {
-    return ['All', ...Array.from(new Set(DOCTORS.map((d) => d.specialty)))];
-  }, []);
+  // Use the single active duty OPD doctor schedule for live slot booking
+  const activeOpdDoctor = DOCTORS[8]; // 7-day / Mon-Sat full-shift schedule
 
   const sevenDayStrip = useMemo(() => {
     return Array.from({ length: 7 }, (_, i) => {
@@ -70,49 +78,34 @@ export const AppointmentSection: React.FC = () => {
         i === 0 ? 'Today' : i === 1 ? 'Tmrw' : d.toLocaleDateString('en-IN', { weekday: 'short' });
       const dateNum = d.getDate();
       const monthShort = d.toLocaleDateString('en-IN', { month: 'short' });
+      const sched = getDoctorDaySchedule(activeOpdDoctor, dateStr, appointments);
+      const openSlotsCount = sched.slots.filter(
+        (s) =>
+          s.status === 'available' &&
+          (periodFilter === 'All' || s.period === periodFilter)
+      ).length;
 
-      const availableDoctorsCount = DOCTORS.filter((doc) => {
-        if (selectedSpecialty !== 'All' && doc.specialty !== selectedSpecialty) return false;
-        const sched = getDoctorDaySchedule(doc, dateStr, appointments);
-        if (!sched.isWorkingDay || sched.openCount === 0) return false;
-        if (periodFilter === 'All') return true;
-        return sched.slots.some(
-          (s) => s.status === 'available' && s.period === periodFilter
-        );
-      }).length;
-
-      return { dateStr, dayLabel, dateNum, monthShort, availableDoctorsCount };
+      return { dateStr, dayLabel, dateNum, monthShort, openSlotsCount };
     });
-  }, [todayStr, selectedSpecialty, periodFilter, appointments]);
+  }, [todayStr, activeOpdDoctor, periodFilter, appointments]);
 
-  const doctorCards = useMemo(() => {
-    return DOCTORS.filter(
-      (doc) => selectedSpecialty === 'All' || doc.specialty === selectedSpecialty
-    )
-      .map((doc) => {
-        const schedule = getDoctorDaySchedule(doc, selectedDate, appointments);
-        const filteredSlots = schedule.slots.filter(
-          (s) => periodFilter === 'All' || s.period === periodFilter
-        );
-        const openFilteredCount = filteredSlots.filter(
-          (s) => s.status === 'available'
-        ).length;
-        const nextAvail = getNextAvailableSlot(doc, todayStr, 21, appointments);
+  const activeDaySchedule = useMemo(() => {
+    const sched = getDoctorDaySchedule(activeOpdDoctor, selectedDate, appointments);
+    const filteredSlots = sched.slots.filter(
+      (s) => periodFilter === 'All' || s.period === periodFilter
+    );
+    const openCount = filteredSlots.filter((s) => s.status === 'available').length;
+    return { isWorkingDay: sched.isWorkingDay, filteredSlots, openCount };
+  }, [activeOpdDoctor, selectedDate, appointments, periodFilter]);
 
-        return {
-          doctor: doc,
-          isWorkingDay: schedule.isWorkingDay,
-          filteredSlots,
-          openFilteredCount,
-          nextAvail,
-        };
-      })
-      .filter((entry) => !availableOnly || (entry.isWorkingDay && entry.openFilteredCount > 0));
-  }, [selectedSpecialty, selectedDate, appointments, periodFilter, todayStr, availableOnly]);
+  const visibleDepartments = useMemo(() => {
+    if (selectedDepartment === 'All') return ACTIVE_POSTER_DEPARTMENTS;
+    return ACTIVE_POSTER_DEPARTMENTS.filter((d) => d.title === selectedDepartment);
+  }, [selectedDepartment]);
 
   const openQuickBookModal = (target: QuickBookTarget) => {
     setQuickBook(target);
-    setMode(target.doctor.consultationModes[0] || 'In-Person OPD');
+    setMode('In-Person OPD');
     setConfirmedAppt(null);
   };
 
@@ -121,8 +114,8 @@ export const AppointmentSection: React.FC = () => {
     if (!quickBook) return;
     const saved = saveAppointment({
       doctorId: quickBook.doctor.id,
-      doctorName: quickBook.doctor.name,
-      specialty: quickBook.doctor.specialty,
+      doctorName: `Senior OPD Specialist (${quickBook.departmentTitle})`,
+      specialty: quickBook.departmentTitle,
       date: quickBook.dateStr,
       timeSlot: quickBook.timeSlot,
       period: quickBook.period,
@@ -136,6 +129,9 @@ export const AppointmentSection: React.FC = () => {
     setPhone('');
   };
 
+  const activeDeptForBooking =
+    selectedDepartment === 'All' ? ACTIVE_POSTER_DEPARTMENTS[0].title : selectedDepartment;
+
   return (
     <section id="appointment-section" className="py-20 lg:py-24 bg-white border-t border-black/5">
       <div className="max-w-[1240px] mx-auto px-4">
@@ -145,10 +141,10 @@ export const AppointmentSection: React.FC = () => {
               Live OPD Scheduling
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#004448] mt-1">
-              Book an Appointment &amp; Check Doctor Availability
+              Book an Appointment
             </h2>
             <p className="text-sm text-[#666666] mt-2 max-w-2xl">
-              Filter specialists by specialty, date, and preferred time of day. Click any open slot to reserve instantly.
+              Select a department, date, and preferred time slot to book your consultation at CGHS rates. Individual doctor profiles are updating soon.
             </p>
           </div>
           <Link
@@ -162,19 +158,20 @@ export const AppointmentSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           {/* Left Panel: Controls */}
           <div className="lg:col-span-4 bg-[#f8fafb] rounded-3xl border border-black/6 p-5 sm:p-6 space-y-6">
-            {/* Specialty Filter */}
+            {/* Department Filter */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[#666666] mb-2">
-                Specialty / Department
+                Select Department (6 Active)
               </label>
               <select
-                value={selectedSpecialty}
-                onChange={(e) => setSelectedSpecialty(e.target.value)}
+                value={selectedDepartment}
+                onChange={(e) => setSelectedDepartment(e.target.value)}
                 className="w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm text-[#004448] focus:outline-none focus:border-[#006c28]"
               >
-                {specialtyOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt === 'All' ? 'All Specialties (12 Doctors)' : opt}
+                <option value="All">All 6 Poster Departments</option>
+                {ACTIVE_POSTER_DEPARTMENTS.map((dept) => (
+                  <option key={dept.id} value={dept.title}>
+                    {dept.title} ({dept.posterSubtitle})
                   </option>
                 ))}
               </select>
@@ -213,12 +210,12 @@ export const AppointmentSection: React.FC = () => {
                         className={`text-[10px] font-semibold ${
                           active
                             ? 'text-white/90'
-                            : d.availableDoctorsCount > 0
+                            : d.openSlotsCount > 0
                             ? 'text-[#006c28]'
                             : 'text-[#cccccc]'
                         }`}
                       >
-                        {d.availableDoctorsCount} open
+                        {d.openSlotsCount} open
                       </p>
                     </button>
                   );
@@ -252,9 +249,9 @@ export const AppointmentSection: React.FC = () => {
             {/* Available Only Toggle */}
             <div className="pt-2 border-t border-black/6 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-[#004448]">Available Doctors Only</p>
+                <p className="text-xs font-bold text-[#004448]">Active OPD Only</p>
                 <p className="text-[11px] text-[#868686]">
-                  Hide specialists off on {formatFriendlyDate(selectedDate)}
+                  Show open slots on {formatFriendlyDate(selectedDate)}
                 </p>
               </div>
               <button
@@ -275,155 +272,140 @@ export const AppointmentSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Panel: Live Doctor Slots List */}
+          {/* Right Panel: 1 Active OPD Card + 6 Department "Soon" Cards */}
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-xs font-bold uppercase tracking-wider text-[#666666]">
-                {formatFriendlyDate(selectedDate)} • {doctorCards.length} Doctor
-                {doctorCards.length === 1 ? '' : 's'} Shown
+                {formatFriendlyDate(selectedDate)} • {activeDeptForBooking} OPD
               </p>
-              <Link
-                to="/find-a-doctor"
-                className="text-xs font-bold text-[#006c28] hover:underline"
-              >
-                Full Doctor Directory &rarr;
-              </Link>
+              {SHOW_DOCTOR_DIRECTORY && (
+                <Link
+                  to="/find-a-doctor"
+                  className="text-xs font-bold text-[#006c28] hover:underline"
+                >
+                  Full Doctor Directory &rarr;
+                </Link>
+              )}
             </div>
 
-            {doctorCards.length === 0 ? (
-              <div className="bg-[#f8fafb] rounded-3xl border border-black/6 p-10 text-center space-y-3">
-                <p className="text-base font-bold text-[#004448]">
-                  No open slots match these filters on {formatFriendlyDate(selectedDate)}
-                </p>
-                <p className="text-xs text-[#666666]">
-                  Try switching &ldquo;Time of Day&rdquo; to All or toggling off &ldquo;Available Doctors Only&rdquo; to jump to each doctor&apos;s next open day.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPeriodFilter('All');
-                    setAvailableOnly(false);
-                  }}
-                  className="px-5 py-2 rounded-full bg-[#006c28] text-white text-xs font-bold"
-                >
-                  Show All Doctors &amp; Next Available Dates
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-4 max-h-[560px] overflow-y-auto pr-1">
-                {doctorCards.map(
-                  ({ doctor, isWorkingDay, filteredSlots, openFilteredCount, nextAvail }) => (
-                    <div
-                      key={doctor.id}
-                      className="bg-white rounded-2xl border border-black/8 p-5 shadow-2xs hover:border-[#006c28]/40 transition-colors"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-black/5">
-                        <div className="flex items-center gap-3.5">
-                          <div className="w-12 h-12 rounded-2xl doctor-green-bg text-white flex items-center justify-center shrink-0 font-bold text-sm">
-                            {doctor.initials}
-                          </div>
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="text-sm sm:text-base font-bold text-[#004448]">
-                                {doctor.name}
-                              </h3>
-                              <span className="px-2 py-0.5 rounded-full bg-[#006c28]/12 text-[#006c28] text-[10px] font-bold">
-                                {doctor.experience}
-                              </span>
-                            </div>
-                            <p className="text-xs font-semibold text-[#006c28]">
-                              {doctor.specialty}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-3 mt-1 text-[11px] text-[#666666]">
-                              <span>Fee: ₹{doctor.consultationFee}</span>
-                              <span className="inline-flex items-center gap-1">
-                                {doctor.consultationModes.includes('Video Consult') && (
-                                  <Video className="w-3 h-3 text-[#006c28]" />
-                                )}
-                                {doctor.consultationModes.join(' / ')}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Next Available Pill */}
-                        <div className="text-right">
-                          {isWorkingDay && openFilteredCount > 0 ? (
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#006c28]/10 text-[#006c28] text-[11px] font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#006c28]" />
-                              {openFilteredCount} slot{openFilteredCount === 1 ? '' : 's'} open
-                            </span>
-                          ) : nextAvail ? (
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#f1f1f1] text-[#555555] text-[11px] font-semibold">
-                              Next: {nextAvail.label}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      {/* Slots Row */}
-                      <div className="pt-3.5">
-                        {isWorkingDay && filteredSlots.length > 0 ? (
-                          <div className="flex flex-wrap items-center gap-2">
-                            {filteredSlots.map((slot) => {
-                              const isAvail = slot.status === 'available';
-                              return (
-                                <button
-                                  key={slot.time}
-                                  type="button"
-                                  disabled={!isAvail}
-                                  title={
-                                    isAvail
-                                      ? `Quick-book ${slot.time}`
-                                      : 'Already booked'
-                                  }
-                                  onClick={() =>
-                                    openQuickBookModal({
-                                      doctor,
-                                      dateStr: selectedDate,
-                                      timeSlot: slot.time,
-                                      period: slot.period,
-                                    })
-                                  }
-                                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                                    isAvail
-                                      ? 'bg-white border border-[#006c28]/40 text-[#006c28] hover:bg-[#006c28] hover:text-white'
-                                      : 'bg-[#f1f1f1] border border-transparent text-[#aaaaaa] line-through cursor-not-allowed'
-                                  }`}
-                                >
-                                  {slot.time}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#f8fafb] rounded-xl px-3.5 py-2.5">
-                            <span className="text-xs font-semibold text-[#868686] inline-flex items-center gap-1.5">
-                              <Clock className="w-3.5 h-3.5" />
-                              Not in OPD on {formatFriendlyDate(selectedDate)}
-                              {periodFilter !== 'All' ? ` (${periodFilter})` : ''}
-                            </span>
-                            {nextAvail && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedDate(nextAvail.dateStr);
-                                  setPeriodFilter('All');
-                                }}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-[#006c28] hover:underline"
-                              >
-                                <Sparkles className="w-3.5 h-3.5" />
-                                Jump to Next Available ({formatFriendlyDate(nextAvail.dateStr)})
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
+            {/* 1 Active OPD Consultation Booking Card */}
+            <div className="bg-white rounded-2xl border-2 border-[#006c28]/25 p-5 shadow-2xs">
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-black/5">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl doctor-green-bg text-white flex items-center justify-center shrink-0">
+                    <UserRound className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm sm:text-base font-bold text-[#004448]">
+                        Senior OPD Consultation — {activeDeptForBooking}
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full bg-[#006c28]/12 text-[#006c28] text-[10px] font-bold">
+                        CGHS Rates
+                      </span>
                     </div>
-                  )
+                    <p className="text-xs font-semibold text-[#006c28] mt-0.5">
+                      15+ Senior Specialists Team • Active OPD Booking
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  {activeDaySchedule.isWorkingDay && activeDaySchedule.openCount > 0 ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#006c28]/10 text-[#006c28] text-[11px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#006c28]" />
+                      {activeDaySchedule.openCount} slot
+                      {activeDaySchedule.openCount === 1 ? '' : 's'} open
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#f1f1f1] text-[#555555] text-[11px] font-semibold">
+                      Emergency OPD Open 24x7
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-3.5">
+                {activeDaySchedule.isWorkingDay && activeDaySchedule.filteredSlots.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {activeDaySchedule.filteredSlots.map((slot) => {
+                      const isAvail = slot.status === 'available';
+                      return (
+                        <button
+                          key={slot.time}
+                          type="button"
+                          disabled={!isAvail}
+                          title={isAvail ? `Quick-book ${slot.time}` : 'Already booked'}
+                          onClick={() =>
+                            openQuickBookModal({
+                              doctor: activeOpdDoctor,
+                              departmentTitle: activeDeptForBooking,
+                              dateStr: selectedDate,
+                              timeSlot: slot.time,
+                              period: slot.period,
+                            })
+                          }
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                            isAvail
+                              ? 'bg-white border border-[#006c28]/40 text-[#006c28] hover:bg-[#006c28] hover:text-white'
+                              : 'bg-[#f1f1f1] border border-transparent text-[#aaaaaa] line-through cursor-not-allowed'
+                          }`}
+                        >
+                          {slot.time}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-[#f8fafb] rounded-xl px-3.5 py-2.5">
+                    <span className="text-xs font-semibold text-[#666666] inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#006c28]" />
+                      Regular OPD slots closed on Sunday — Emergency &amp; Trauma open 24x7.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDate(addDays(selectedDate, 1));
+                        setPeriodFilter('All');
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#006c28] hover:underline"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Jump to Next OPD Day
+                    </button>
+                  </div>
                 )}
               </div>
-            )}
+            </div>
+
+            {/* Department Doctor Roster Status ("Soon" button for every department, doctor names hidden) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {visibleDepartments.map((dept) => (
+                <div
+                  key={dept.id}
+                  className="bg-white rounded-2xl border border-black/8 p-4 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#f4faf5] text-[#006c28] flex items-center justify-center shrink-0">
+                      <SpecialtyIcon iconName={dept.iconName} className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-[#004448] truncate">{dept.title}</h4>
+                      <p className="text-[11px] text-[#666666] truncate">
+                        {dept.posterSubtitle} • Doctor Name
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled
+                    className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#f1f1f1] text-[#004448] text-xs font-bold cursor-default"
+                  >
+                    Soon
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -451,7 +433,7 @@ export const AppointmentSection: React.FC = () => {
                   <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">
                     Instant Slot Reservation
                   </p>
-                  <h3 className="text-base font-bold">{quickBook.doctor.name}</h3>
+                  <h3 className="text-base font-bold">{quickBook.departmentTitle} OPD</h3>
                 </div>
                 <button
                   type="button"
@@ -472,7 +454,7 @@ export const AppointmentSection: React.FC = () => {
                   <p className="text-xs text-[#666666] leading-relaxed">
                     Booked <strong>{confirmedAppt.timeSlot}</strong> on{' '}
                     <strong>{formatFriendlyDate(confirmedAppt.date)}</strong> ({confirmedAppt.mode})
-                    with {confirmedAppt.doctorName}. This slot is now blocked on the live calendar.
+                    for <strong>{confirmedAppt.specialty}</strong>.
                   </p>
                   <div className="pt-2 flex flex-wrap justify-center gap-2">
                     <Link
@@ -498,20 +480,19 @@ export const AppointmentSection: React.FC = () => {
                       <p className="font-bold text-[#004448]">
                         {formatFriendlyDate(quickBook.dateStr)} • {quickBook.timeSlot}
                       </p>
-                      <p className="text-[#666666]">{quickBook.doctor.specialty}</p>
+                      <p className="text-[#666666]">{quickBook.departmentTitle}</p>
                     </div>
-                    <span className="font-extrabold text-[#006c28] text-sm">
-                      ₹{quickBook.doctor.consultationFee}
+                    <span className="font-extrabold text-[#006c28] text-xs bg-[#f4faf5] px-2.5 py-1 rounded-full">
+                      CGHS Rates
                     </span>
                   </div>
 
-                  {/* Consultation Mode */}
                   <div>
                     <label className="block text-xs font-bold text-[#004448] mb-1.5">
                       Consultation Mode
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      {quickBook.doctor.consultationModes.map((m) => (
+                      {(['In-Person OPD', 'Video Consult'] as ConsultationMode[]).map((m) => (
                         <button
                           key={m}
                           type="button"
@@ -551,14 +532,14 @@ export const AppointmentSection: React.FC = () => {
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98XXX XXXXX"
+                      placeholder="+91 90XXX XXXXX"
                       className="w-full border border-black/10 rounded-xl px-3.5 py-2.5 text-sm bg-[#f8fafb] focus:outline-none focus:border-[#006c28]"
                     />
                   </div>
 
                   <div className="flex items-center justify-between gap-3 pt-1">
                     <Link
-                      to={`/book-an-appointment?doctor=${encodeURIComponent(quickBook.doctor.name)}&specialty=${encodeURIComponent(quickBook.doctor.specialty)}&date=${quickBook.dateStr}&slot=${encodeURIComponent(quickBook.timeSlot)}`}
+                      to={`/book-an-appointment?specialty=${encodeURIComponent(quickBook.departmentTitle)}&date=${quickBook.dateStr}&slot=${encodeURIComponent(quickBook.timeSlot)}`}
                       className="text-xs font-bold text-[#666666] hover:text-[#006c28] inline-flex items-center gap-1"
                     >
                       <UserRound className="w-3.5 h-3.5" />

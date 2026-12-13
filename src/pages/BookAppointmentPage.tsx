@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarCheck,
@@ -8,12 +8,11 @@ import {
   Clock,
   PhoneCall,
   RefreshCw,
-  Search,
   Sparkles,
   Trash2,
-  Video,
 } from 'lucide-react';
-import { ConsultationMode, DOCTORS, Doctor, SlotPeriod } from '../data/doctors';
+import { ConsultationMode, DOCTORS, SlotPeriod } from '../data/doctors';
+import { ACTIVE_POSTER_DEPARTMENTS, UPCOMING_DEPARTMENTS } from '../data/specialties';
 import {
   DemoAppointment,
   cancelAppointment,
@@ -25,49 +24,31 @@ import {
   saveAppointment,
 } from '../utils/appointmentStorage';
 import { AppointmentCalendar } from '../components/AppointmentCalendar';
+import { SpecialtyIcon } from '../components/SpecialtyVisual';
 import { Reveal, SMOOTH_EASE } from '../components/MotionPrimitives';
 
 export const BookAppointmentPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const paramDoctor = searchParams.get('doctor') || '';
-  const paramSpecialty = searchParams.get('specialty') || 'All';
+  const paramSpecialty = searchParams.get('specialty') || '';
   const paramDate = searchParams.get('date') || '';
   const paramSlot = searchParams.get('slot') || '';
 
   const todayStr = formatDateKey(new Date());
 
-  const initialDoctorObj = useMemo(() => {
-    if (paramDoctor) {
-      const found = DOCTORS.find(
-        (d) => d.name.toLowerCase() === paramDoctor.toLowerCase()
-      );
-      if (found) return found;
-    }
-    if (paramSpecialty && paramSpecialty !== 'All') {
-      const bySpec = DOCTORS.find((d) => d.specialty === paramSpecialty);
-      if (bySpec) return bySpec;
-    }
-    return DOCTORS[0];
-  }, [paramDoctor, paramSpecialty]);
+  // 1 Active OPD schedule engine representing Simran Hospital's senior duty team
+  const activeOpdDoctor = DOCTORS[8];
 
   const [activeTab, setActiveTab] = useState<'schedule' | 'bookings'>('schedule');
-  const [specialtyFilter, setSpecialtyFilter] = useState<string>(
-    paramSpecialty && DOCTORS.some((d) => d.specialty === paramSpecialty)
+  const [selectedDepartment, setSelectedDepartment] = useState<string>(
+    ACTIVE_POSTER_DEPARTMENTS.some((d) => d.title === paramSpecialty)
       ? paramSpecialty
-      : 'All'
+      : ACTIVE_POSTER_DEPARTMENTS[0].title
   );
-  const [searchTerm, setSearchTerm] = useState('');
-  const [onlyAvailableOnDate, setOnlyAvailableOnDate] = useState(false);
-  const [modeFilter, setModeFilter] = useState<'All' | ConsultationMode>('All');
-
-  const [selectedDoctorId, setSelectedDoctorId] = useState<string>(initialDoctorObj.id);
   const [selectedDate, setSelectedDate] = useState<string>(
     paramDate && paramDate >= todayStr ? paramDate : todayStr
   );
   const [selectedSlot, setSelectedSlot] = useState<string>(paramSlot);
-  const [selectedMode, setSelectedMode] = useState<ConsultationMode>(
-    initialDoctorObj.consultationModes[0] || 'In-Person OPD'
-  );
+  const [selectedMode, setSelectedMode] = useState<ConsultationMode>('In-Person OPD');
 
   const [patientName, setPatientName] = useState('');
   const [phone, setPhone] = useState('');
@@ -88,51 +69,14 @@ export const BookAppointmentPage: React.FC = () => {
     };
   }, []);
 
-  const specialtyOptions = useMemo(
-    () => ['All', ...Array.from(new Set(DOCTORS.map((d) => d.specialty)))],
-    []
-  );
-
-  const selectedDoctor: Doctor = useMemo(
-    () => DOCTORS.find((d) => d.id === selectedDoctorId) || DOCTORS[0],
-    [selectedDoctorId]
-  );
-
-  useEffect(() => {
-    if (!selectedDoctor.consultationModes.includes(selectedMode)) {
-      setSelectedMode(selectedDoctor.consultationModes[0]);
-    }
-  }, [selectedDoctor, selectedMode]);
-
-  const filteredDoctorsList = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return DOCTORS.filter((doc) => {
-      if (specialtyFilter !== 'All' && doc.specialty !== specialtyFilter) return false;
-      if (modeFilter !== 'All' && !doc.consultationModes.includes(modeFilter)) return false;
-      if (
-        q &&
-        !doc.name.toLowerCase().includes(q) &&
-        !doc.specialty.toLowerCase().includes(q) &&
-        !doc.expertise.some((e) => e.toLowerCase().includes(q))
-      ) {
-        return false;
-      }
-      if (onlyAvailableOnDate) {
-        const sched = getDoctorDaySchedule(doc, selectedDate, appointments);
-        if (!sched.isWorkingDay || sched.openCount === 0) return false;
-      }
-      return true;
-    });
-  }, [specialtyFilter, modeFilter, searchTerm, onlyAvailableOnDate, selectedDate, appointments]);
-
   const currentSchedule = useMemo(
-    () => getDoctorDaySchedule(selectedDoctor, selectedDate, appointments),
-    [selectedDoctor, selectedDate, appointments]
+    () => getDoctorDaySchedule(activeOpdDoctor, selectedDate, appointments),
+    [activeOpdDoctor, selectedDate, appointments]
   );
 
   const nextAvailableForSelected = useMemo(
-    () => getNextAvailableSlot(selectedDoctor, todayStr, 21, appointments),
-    [selectedDoctor, todayStr, appointments]
+    () => getNextAvailableSlot(activeOpdDoctor, todayStr, 21, appointments),
+    [activeOpdDoctor, todayStr, appointments]
   );
 
   useEffect(() => {
@@ -161,16 +105,6 @@ export const BookAppointmentPage: React.FC = () => {
     return groups;
   }, [currentSchedule]);
 
-  const handleSelectDoctor = (doc: Doctor) => {
-    setSelectedDoctorId(doc.id);
-    setConfirmation(null);
-    const sched = getDoctorDaySchedule(doc, selectedDate, appointments);
-    if (!sched.isWorkingDay || sched.openCount === 0) {
-      const next = getNextAvailableSlot(doc, selectedDate, 21, appointments);
-      if (next) setSelectedDate(next.dateStr);
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSlot) return;
@@ -184,14 +118,14 @@ export const BookAppointmentPage: React.FC = () => {
     }
 
     const saved = saveAppointment({
-      doctorId: selectedDoctor.id,
-      doctorName: selectedDoctor.name,
-      specialty: selectedDoctor.specialty,
+      doctorId: activeOpdDoctor.id,
+      doctorName: `Senior OPD Specialist (${selectedDepartment})`,
+      specialty: selectedDepartment,
       date: selectedDate,
       timeSlot: selectedSlot,
       period: slotObj.period,
       mode: selectedMode,
-      fee: selectedDoctor.consultationFee,
+      fee: activeOpdDoctor.consultationFee,
       patientName,
       phone,
       email: email || undefined,
@@ -202,8 +136,9 @@ export const BookAppointmentPage: React.FC = () => {
   };
 
   const handleReschedule = (appt: DemoAppointment) => {
-    const doc = DOCTORS.find((d) => d.id === appt.doctorId) || DOCTORS[0];
-    setSelectedDoctorId(doc.id);
+    if (ACTIVE_POSTER_DEPARTMENTS.some((d) => d.title === appt.specialty)) {
+      setSelectedDepartment(appt.specialty);
+    }
     setPatientName(appt.patientName);
     setPhone(appt.phone);
     setEmail(appt.email || '');
@@ -220,48 +155,59 @@ export const BookAppointmentPage: React.FC = () => {
         <div className="max-w-[1240px] mx-auto px-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <Reveal>
             <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#006c28] mb-2">
-              Interactive OPD Scheduler
+              Interactive OPD Scheduler • CGHS Rates
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold text-[#004448]">
               Book an Appointment
             </h1>
             <p className="text-sm text-[#666666] mt-2 max-w-2xl">
-              Check live doctor OPD calendars, pick an open time slot, and reserve your consultation instantly.
+              Choose from our 6 active departments, pick a date and open time slot, and reserve your consultation instantly. Individual doctor profiles are updating soon.
             </p>
           </Reveal>
 
-          <div className="inline-flex bg-white p-1.5 rounded-full border border-black/8 shadow-2xs self-start md:self-auto">
-            <button
-              type="button"
-              onClick={() => setActiveTab('schedule')}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
-                activeTab === 'schedule'
-                  ? 'bg-[#006c28] text-white shadow-xs'
-                  : 'text-[#666666] hover:text-[#004448]'
-              }`}
-            >
-              Schedule Appointment
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('bookings')}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
-                activeTab === 'bookings'
-                  ? 'bg-[#006c28] text-white shadow-xs'
-                  : 'text-[#666666] hover:text-[#004448]'
-              }`}
-            >
-              <span>My Scheduled</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                  activeTab === 'bookings'
-                    ? 'bg-white text-[#006c28]'
-                    : 'bg-[#f1f1f1] text-[#004448]'
+          <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+            <div className="inline-flex bg-white p-1.5 rounded-full border border-black/8 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setActiveTab('schedule')}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+                  activeTab === 'schedule'
+                    ? 'bg-[#006c28] text-white shadow-xs'
+                    : 'text-[#666666] hover:text-[#004448]'
                 }`}
               >
-                {appointments.length}
-              </span>
-            </button>
+                Schedule Appointment
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('bookings')}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-colors inline-flex items-center gap-1.5 ${
+                  activeTab === 'bookings'
+                    ? 'bg-[#006c28] text-white shadow-xs'
+                    : 'text-[#666666] hover:text-[#004448]'
+                }`}
+              >
+                <span>My Scheduled</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                    activeTab === 'bookings'
+                      ? 'bg-white text-[#006c28]'
+                      : 'bg-[#f1f1f1] text-[#004448]'
+                  }`}
+                >
+                  {appointments.length}
+                </span>
+              </button>
+            </div>
+
+            <Link
+              to="/reception-login"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2.5 rounded-full border border-[#006c28]/35 bg-white text-[#006c28] hover:bg-[#006c28] hover:text-white text-xs font-bold transition-colors"
+            >
+              Reception Login ↗
+            </Link>
           </div>
         </div>
       </section>
@@ -300,7 +246,7 @@ export const BookAppointmentPage: React.FC = () => {
                   <CalendarClock className="w-10 h-10 text-[#006c28] mx-auto" />
                   <p className="text-base font-bold text-[#004448]">No appointments booked yet</p>
                   <p className="text-xs text-[#666666]">
-                    Switch to the calendar scheduler to select a specialist and time slot.
+                    Switch to the calendar scheduler to select a department and time slot.
                   </p>
                   <button
                     type="button"
@@ -323,11 +269,11 @@ export const BookAppointmentPage: React.FC = () => {
                             {appt.referenceId}
                           </span>
                           <span className="text-xs font-bold text-[#004448]">
-                            ₹{appt.fee} • {appt.mode}
+                            CGHS Rates • {appt.mode}
                           </span>
                         </div>
-                        <h3 className="text-base font-bold text-[#004448]">{appt.doctorName}</h3>
-                        <p className="text-xs font-semibold text-[#006c28]">{appt.specialty}</p>
+                        <h3 className="text-base font-bold text-[#004448]">{appt.specialty}</h3>
+                        <p className="text-xs font-semibold text-[#006c28]">{appt.doctorName}</p>
                         <div className="bg-[#f8fafb] rounded-xl p-3 border border-black/5 text-xs space-y-1">
                           <p>
                             <strong>When:</strong> {formatFriendlyDate(appt.date)} ({appt.date}) at{' '}
@@ -371,147 +317,75 @@ export const BookAppointmentPage: React.FC = () => {
               transition={{ duration: 0.2, ease: SMOOTH_EASE }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start"
             >
-              {/* Left Column: Doctor Filter & Selection */}
+              {/* Left Column: 6 Active Departments + Upcoming (Soon) */}
               <aside className="lg:col-span-4 bg-white rounded-3xl border border-black/8 p-5 space-y-4 shadow-2xs">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold uppercase tracking-wider text-[#004448]">
-                    1. Choose Specialist
+                    1. Choose Department
                   </h2>
-                  <span className="text-[11px] font-semibold text-[#868686]">
-                    {filteredDoctorsList.length} shown
-                  </span>
+                  <span className="text-[11px] font-semibold text-[#006c28]">6 Active</span>
                 </div>
 
-                <div className="space-y-3">
-                  <select
-                    aria-label="Filter by specialty"
-                    value={specialtyFilter}
-                    onChange={(e) => setSpecialtyFilter(e.target.value)}
-                    className="w-full border border-black/10 rounded-xl px-3 py-2 text-xs bg-[#f8fafb] focus:outline-none focus:border-[#006c28]"
-                  >
-                    {specialtyOptions.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt === 'All' ? 'All Specialties' : opt}
-                      </option>
-                    ))}
-                  </select>
-
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[#868686] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="Search doctor or symptom..."
-                      className="w-full border border-black/10 rounded-xl pl-8 pr-3 py-2 text-xs bg-[#f8fafb] focus:outline-none focus:border-[#006c28]"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {(['All', 'In-Person OPD', 'Video Consult'] as const).map((m) => (
+                <div className="space-y-2.5">
+                  {ACTIVE_POSTER_DEPARTMENTS.map((dept) => {
+                    const isSelected = selectedDepartment === dept.title;
+                    return (
                       <button
-                        key={m}
-                        type="button"
-                        onClick={() => setModeFilter(m)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors ${
-                          modeFilter === m
-                            ? 'bg-[#004448] text-white'
-                            : 'bg-[#f8fafb] border border-black/8 text-[#666666]'
-                        }`}
-                      >
-                        {m}
-                      </button>
-                    ))}
-                  </div>
-
-                  <label className="flex items-center justify-between gap-2 text-xs text-[#555555] pt-1 cursor-pointer">
-                    <span className="font-semibold">
-                      Available on {formatFriendlyDate(selectedDate)}
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={onlyAvailableOnDate}
-                      onChange={(e) => setOnlyAvailableOnDate(e.target.checked)}
-                      className="accent-[#006c28] w-4 h-4"
-                    />
-                  </label>
-                </div>
-
-                <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1 pt-2 border-t border-black/5">
-                  {filteredDoctorsList.length === 0 ? (
-                    <div className="text-center py-6 text-xs text-[#666666]">
-                      No doctors match these filters.{' '}
-                      <button
+                        key={dept.id}
                         type="button"
                         onClick={() => {
-                          setSpecialtyFilter('All');
-                          setSearchTerm('');
-                          setModeFilter('All');
-                          setOnlyAvailableOnDate(false);
+                          setSelectedDepartment(dept.title);
+                          setConfirmation(null);
                         }}
-                        className="text-[#006c28] font-bold underline"
+                        className={`w-full text-left rounded-2xl p-3.5 border transition-all flex items-center justify-between gap-3 ${
+                          isSelected
+                            ? 'bg-[#006c28]/8 border-[#006c28] shadow-xs'
+                            : 'bg-[#f8fafb] border-black/6 hover:border-[#006c28]/50'
+                        }`}
                       >
-                        Reset
-                      </button>
-                    </div>
-                  ) : (
-                    filteredDoctorsList.map((doc) => {
-                      const isSelected = doc.id === selectedDoctor.id;
-                      const daySched = getDoctorDaySchedule(doc, selectedDate, appointments);
-                      return (
-                        <button
-                          key={doc.id}
-                          type="button"
-                          onClick={() => handleSelectDoctor(doc)}
-                          className={`w-full text-left rounded-2xl p-3.5 border transition-all flex items-start gap-3 ${
-                            isSelected
-                              ? 'bg-[#006c28]/8 border-[#006c28] shadow-xs'
-                              : 'bg-[#f8fafb] border-black/6 hover:border-[#006c28]/50'
-                          }`}
-                        >
-                          <div className="w-10 h-10 rounded-xl doctor-green-bg text-white font-bold text-xs flex items-center justify-center shrink-0">
-                            {doc.initials}
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#f4faf5] text-[#006c28] flex items-center justify-center shrink-0">
+                            <SpecialtyIcon iconName={dept.iconName} className="w-5 h-5" />
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="text-xs font-bold text-[#004448] truncate">
-                                {doc.name}
-                              </p>
-                              <span className="text-[11px] font-bold text-[#004448] shrink-0">
-                                ₹{doc.consultationFee}
-                              </span>
-                            </div>
-                            <p className="text-[11px] font-semibold text-[#006c28] truncate">
-                              {doc.specialty}
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[#004448] truncate">
+                              {dept.title}
                             </p>
-                            <div className="mt-1.5 flex items-center justify-between gap-2">
-                              {daySched.isWorkingDay && daySched.openCount > 0 ? (
-                                <span className="text-[10px] font-bold text-[#006c28] bg-[#006c28]/10 px-2 py-0.5 rounded-full">
-                                  {daySched.openCount} slots open
-                                </span>
-                              ) : (
-                                <span className="text-[10px] font-semibold text-[#868686] bg-white px-2 py-0.5 rounded-full border border-black/5">
-                                  Off / Full
-                                </span>
-                              )}
-                              {doc.consultationModes.includes('Video Consult') && (
-                                <span className="inline-flex items-center gap-0.5 text-[10px] text-[#666666]">
-                                  <Video className="w-3 h-3 text-[#006c28]" /> Video
-                                </span>
-                              )}
-                            </div>
+                            <p className="text-[11px] text-[#666666] truncate">
+                              {dept.posterSubtitle}
+                            </p>
                           </div>
-                        </button>
-                      );
-                    })
-                  )}
+                        </div>
+                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-white border border-black/8 text-[10px] font-bold text-[#004448]">
+                          Doctor: Soon
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Upcoming Departments */}
+                <div className="pt-3 border-t border-black/6 space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#868686]">
+                    Other Specialties (Soon)
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {UPCOMING_DEPARTMENTS.slice(0, 6).map((u) => (
+                      <span
+                        key={u.id}
+                        className="px-2.5 py-1 rounded-full bg-[#f1f1f1] text-[10px] font-semibold text-[#666666]"
+                      >
+                        {u.shortTitle} • Soon
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </aside>
 
               {/* Main Panel */}
               <div className="lg:col-span-8 space-y-6">
                 {reschedulingTarget && !confirmation && (
-                  <div className="bg-[#006c28]/12 border border-[#006c28]/40 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+                  <div className="bg-[#006c28]/10 border border-[#006c28]/30 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
                     <span className="font-semibold text-[#004448]">
                       Rescheduling <strong>{reschedulingTarget.referenceId}</strong> — pick your new date &amp; slot below.
                     </span>
@@ -545,10 +419,10 @@ export const BookAppointmentPage: React.FC = () => {
 
                     <div className="bg-[#f8fafb] rounded-2xl p-5 border border-black/6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <div>
-                        <p className="text-[11px] font-bold uppercase text-[#868686]">Doctor</p>
-                        <p className="font-bold text-[#004448]">{confirmation.doctorName}</p>
+                        <p className="text-[11px] font-bold uppercase text-[#868686]">Department</p>
+                        <p className="font-bold text-[#004448]">{confirmation.specialty}</p>
                         <p className="text-xs text-[#006c28] font-semibold">
-                          {confirmation.specialty}
+                          {confirmation.doctorName}
                         </p>
                       </div>
                       <div>
@@ -567,10 +441,8 @@ export const BookAppointmentPage: React.FC = () => {
                         <p className="font-bold text-[#004448]">{confirmation.mode}</p>
                       </div>
                       <div>
-                        <p className="text-[11px] font-bold uppercase text-[#868686]">
-                          Consultation Fee
-                        </p>
-                        <p className="font-bold text-[#004448]">₹{confirmation.fee}</p>
+                        <p className="text-[11px] font-bold uppercase text-[#868686]">Billing</p>
+                        <p className="font-bold text-[#006c28]">CGHS Rates</p>
                       </div>
                     </div>
 
@@ -601,7 +473,10 @@ export const BookAppointmentPage: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                       <div className="md:col-span-6">
                         <AppointmentCalendar
-                          doctor={selectedDoctor}
+                          doctor={{
+                            ...activeOpdDoctor,
+                            name: `${selectedDepartment} OPD`,
+                          }}
                           selectedDate={selectedDate}
                           onSelectDate={setSelectedDate}
                           appointments={appointments}
@@ -627,7 +502,7 @@ export const BookAppointmentPage: React.FC = () => {
                           <div className="py-6 text-center space-y-3">
                             <Clock className="w-8 h-8 text-[#868686] mx-auto" />
                             <p className="text-sm font-bold text-[#004448]">
-                              {selectedDoctor.name} is not in OPD on {formatFriendlyDate(selectedDate)}
+                              Regular OPD closed on {formatFriendlyDate(selectedDate)} (Emergency 24x7 Open)
                             </p>
                             {nextAvailableForSelected && (
                               <button
@@ -700,7 +575,7 @@ export const BookAppointmentPage: React.FC = () => {
                           3. Patient Details &amp; Confirmation
                         </h3>
                         <span className="text-xs font-bold text-[#006c28]">
-                          {selectedDoctor.name} •{' '}
+                          {selectedDepartment} •{' '}
                           {selectedSlot
                             ? `${formatFriendlyDate(selectedDate)} at ${selectedSlot}`
                             : 'Select a slot above'}
@@ -714,25 +589,19 @@ export const BookAppointmentPage: React.FC = () => {
                         <div className="flex flex-wrap gap-2.5">
                           {(['In-Person OPD', 'Video Consult'] as ConsultationMode[]).map(
                             (modeOpt) => {
-                              const supported =
-                                selectedDoctor.consultationModes.includes(modeOpt);
                               const active = selectedMode === modeOpt;
                               return (
                                 <button
                                   key={modeOpt}
                                   type="button"
-                                  disabled={!supported}
                                   onClick={() => setSelectedMode(modeOpt)}
                                   className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
-                                    !supported
-                                      ? 'bg-[#f8fafb] border-black/5 text-[#bbbbbb] cursor-not-allowed'
-                                      : active
+                                    active
                                       ? 'bg-[#006c28] border-[#006c28] text-white'
                                       : 'bg-white border-black/10 text-[#004448] hover:border-[#006c28]'
                                   }`}
                                 >
                                   {modeOpt}
-                                  {!supported ? ' (OPD Only)' : ''}
                                 </button>
                               );
                             }
@@ -763,7 +632,7 @@ export const BookAppointmentPage: React.FC = () => {
                             required
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
-                            placeholder="+91 98XXX XXXXX"
+                            placeholder="+91 90XXX XXXXX"
                             className="w-full border border-black/10 rounded-xl px-3.5 py-2.5 text-sm bg-[#f8fafb] focus:outline-none focus:border-[#006c28]"
                           />
                         </div>
@@ -799,7 +668,7 @@ export const BookAppointmentPage: React.FC = () => {
                       <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                         <p className="text-xs text-[#666666] inline-flex items-center gap-1.5">
                           <PhoneCall className="w-4 h-4 text-[#f1624b]" />
-                          Emergency cases? Call <strong>+91 98000 00000</strong> (24x7)
+                          Emergency cases? Call <strong>+91 90655 17126</strong> (24x7)
                         </p>
                         <button
                           type="submit"
@@ -808,7 +677,7 @@ export const BookAppointmentPage: React.FC = () => {
                         >
                           {reschedulingTarget
                             ? 'Confirm Rescheduled Slot'
-                            : `Confirm Appointment • ₹${selectedDoctor.consultationFee}`}
+                            : 'Confirm Appointment • CGHS Rates'}
                         </button>
                       </div>
                     </form>

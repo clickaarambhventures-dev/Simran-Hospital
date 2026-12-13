@@ -1,17 +1,34 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Calendar, MapPin, Play, Quote, X } from 'lucide-react';
-import { BLOG_POSTS, BlogPost, NEWS_EVENTS } from '../data/news';
+import { BookOpen, Calendar, ExternalLink, MapPin, Play, Quote, X } from 'lucide-react';
+import { BlogPost, NewsItem } from '../data/news';
+import { getBlogPosts, getNewsItems } from '../utils/newsStorage';
 import { TESTIMONIALS } from '../data/testimonials';
 import { Reveal, SMOOTH_EASE, StaggerGroup, StaggerItem } from '../components/MotionPrimitives';
 
 export const NewsMediaPage: React.FC = () => {
   const [activeBlog, setActiveBlog] = useState<BlogPost | null>(null);
+  const [newsItems, setNewsItems] = useState<NewsItem[]>(() => getNewsItems());
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => getBlogPosts());
+
+  useEffect(() => {
+    const sync = () => {
+      setNewsItems(getNewsItems());
+      setBlogPosts(getBlogPosts());
+    };
+    window.addEventListener('simran-news-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('simran-news-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   return (
     <div className="bg-[#f8fafb] min-h-screen pb-20">
       <section className="bg-gradient-to-b from-[#f4faf5] to-[#f8fafb] border-b border-black/5 py-12">
-        <div className="max-w-[1240px] mx-auto px-4">
+        <div className="max-w-[1240px] mx-auto px-4 flex flex-wrap items-end justify-between gap-4">
           <Reveal>
             <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#006c28] mb-2">
               Simran Hospital Press &amp; Community
@@ -23,6 +40,15 @@ export const NewsMediaPage: React.FC = () => {
               Stay updated with clinical milestones, community screening drives, doctor wellness blogs, and patient testimonials from Simran Hospital.
             </p>
           </Reveal>
+
+          <Link
+            to="/news-media-portal"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#006c28] hover:bg-[#004448] text-white text-xs font-bold transition-colors"
+          >
+            Open News &amp; Media Window <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </section>
 
@@ -35,7 +61,7 @@ export const NewsMediaPage: React.FC = () => {
             </h2>
           </Reveal>
           <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {NEWS_EVENTS.map((item) => (
+            {newsItems.map((item) => (
               <StaggerItem key={item.id}>
                 <div className="h-full bg-white rounded-3xl overflow-hidden shadow-2xs border border-black/6 flex flex-col">
                   <img
@@ -75,7 +101,7 @@ export const NewsMediaPage: React.FC = () => {
             </h2>
           </Reveal>
           <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {BLOG_POSTS.map((post) => (
+            {blogPosts.map((post) => (
               <StaggerItem key={post.id}>
                 <article className="h-full bg-white rounded-2xl p-6 shadow-2xs border border-black/6 flex flex-col justify-between">
                   <div>
@@ -157,7 +183,7 @@ export const NewsMediaPage: React.FC = () => {
               </span>
               <h2 className="text-2xl font-bold">Simran Hospital || Corporate Overview</h2>
               <p className="text-sm text-white/85 leading-relaxed">
-                Experience a guided walkthrough of our 350-bed clinical infrastructure—covering our 24x7 Trauma &amp; Emergency Wing, Bi-Plane Cardiac Cath Lab, Class-100 Modular Operating Theatres, and Level III NICU.
+                Experience a guided walkthrough of our 80+ bed clinical infrastructure at Shokhara, Barauni—covering our 24x7 Emergency &amp; Trauma Wing, Gynaecology, General Medicine, Pediatrics, and Critical Care (ICU) at CGHS rates.
               </p>
             </div>
           </section>

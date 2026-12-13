@@ -29,8 +29,8 @@ const FACILITIES = [
     desc: '8 HEPA-filtered laminar airflow OTs supporting cardiac, neuro, orthopaedic, and laparoscopic surgeries.',
   },
   {
-    title: '85+ Critical Care & Specialized ICU Beds',
-    desc: 'Dedicated MICU, SICU, CCU, Neuro ICU, and Level III NICU with 24x7 intensivist coverage.',
+    title: '20+ Critical Care & Specialized ICU Beds',
+    desc: 'Dedicated ICU monitoring, ventilators, and 24x7 critical care nursing support.',
   },
   {
     title: 'Bi-Plane Cath Lab & 3-Tesla MRI Suite',
@@ -69,17 +69,17 @@ export const OverviewPage: React.FC = () => {
                 Simran Hospital — <span className="text-[#006c28]">Overview</span>
               </h2>
               <p className="text-sm text-[#555555] leading-relaxed">
-                Simran Hospital is a 350-bed super-specialty healthcare institution designed to deliver holistic tertiary medical care under one roof. Guided by the core promise{' '}
-                <strong>&ldquo;Care • Compassion • Commitment&rdquo;</strong>, we unite full-time senior specialists, evidence-based clinical protocols, and empathetic nursing teams.
+                Simran Hospital is an 80+ bed multi-specialty healthcare institution located on N.H. 28, Shokhara, Barauni, Begusarai, dedicated to offering treatment at CGHS rates. Guided by{' '}
+                <strong>&ldquo;Care • Compassion • Commitment&rdquo;</strong>, we unite 15+ senior specialists, evidence-based clinical protocols, and empathetic nursing teams.
               </p>
               <p className="text-sm text-[#555555] leading-relaxed">
-                Every patient pathway—from preventive health screenings and outpatient consultations to complex heart, neuro, orthopaedic, and critical care interventions—is engineered for safety, transparency, and rapid recovery.
+                Every patient pathway—across Gynaecology, General Medicine, Pediatrics, Emergency, Trauma, and Critical Care (ICU)—is engineered for safety, transparency, and rapid recovery.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                 {[
-                  { icon: Building2, val: '350+', lbl: 'Hospital Beds' },
-                  { icon: Users, val: '120+', lbl: 'Specialists' },
-                  { icon: HeartPulse, val: '85+', lbl: 'ICU Beds' },
+                  { icon: Building2, val: '80+', lbl: 'Inpatient Beds' },
+                  { icon: Users, val: '15+', lbl: 'Senior Specialists' },
+                  { icon: HeartPulse, val: '20+', lbl: 'ICU Beds' },
                   { icon: ShieldCheck, val: '24x7', lbl: 'Emergency' },
                 ].map(({ icon: Icon, val, lbl }) => (
                   <div key={lbl} className="bg-[#f8fafb] border border-black/5 rounded-2xl p-3.5 text-center">

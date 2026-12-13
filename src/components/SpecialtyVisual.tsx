@@ -49,7 +49,7 @@ const THEME_CONFIG: Record<
   critical: {
     gradient: 'from-[#0b3a4f] via-[#116480] to-[#006c28]',
     accent: '#f1624b',
-    badge: '85+ ICU Beds',
+    badge: '20+ ICU Beds',
     photo: '/images/cardiac-icu.jpg',
   },
   gastro: {
