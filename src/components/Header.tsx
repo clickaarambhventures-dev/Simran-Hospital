@@ -365,7 +365,7 @@ export const Header: React.FC = () => {
                 Packages
               </Link>
 
-              {/* Updates */}
+              {/* News & Media (Dedicated Window) */}
               <div
                 className="relative"
                 onMouseEnter={() => setOpenMenu('updates')}
@@ -373,9 +373,11 @@ export const Header: React.FC = () => {
               >
                 <Link
                   to="/news-and-media"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 px-3 py-2 rounded-full hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
                 >
-                  Updates <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                  News &amp; Media <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                 </Link>
                 <AnimatePresence>
                   {openMenu === 'updates' && (
@@ -456,14 +458,14 @@ export const Header: React.FC = () => {
                 <Search className="w-4 h-4" />
               </button>
 
-              {SHOW_DOCTOR_DIRECTORY && (
-                <Link
-                  to="/find-a-doctor"
-                  className="px-3.5 py-2 rounded-full text-xs font-bold text-[#004448] hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
-                >
-                  Find a Doctor
-                </Link>
-              )}
+              <Link
+                to="/reception-login"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-full border border-[#006c28]/30 text-xs font-bold text-[#006c28] hover:bg-[#006c28] hover:text-white transition-colors"
+              >
+                Reception Login ↗
+              </Link>
 
               <Link
                 to="/book-an-appointment"
@@ -685,7 +687,7 @@ export const Header: React.FC = () => {
                       { label: 'Upcoming Specialties (Soon)', to: '/centres-of-excellence' },
                     ],
                   },
-                  { key: 'updates', label: 'News & Stories', items: UPDATES_LINKS },
+                  { key: 'updates', label: 'News & Media', items: UPDATES_LINKS },
                   { key: 'contact', label: 'Contact & Care', items: CONTACT_LINKS },
                 ].map((sec) => (
                   <div key={sec.key}>
