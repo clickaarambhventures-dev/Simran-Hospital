@@ -81,7 +81,7 @@ export const FloatingWidgets: React.FC = () => {
         { sender: 'user', text: 'Health & Lab Packages' },
         {
           sender: 'bot',
-          text: 'Explore Preventive, Cardiac, Gastro & Kidney screening packages starting at ₹2,199.',
+          text: 'Explore Preventive, Cardiac, Gastro & Kidney screening packages at CGHS rates.',
           actionLabel: 'View Health Packages',
           actionTo: '/health-lab-packages',
         },

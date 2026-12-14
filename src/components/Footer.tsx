@@ -19,7 +19,6 @@ import { ACTIVE_POSTER_DEPARTMENTS } from '../data/specialties';
 import { SHOW_DOCTOR_DIRECTORY } from '../data/doctors';
 
 export const Footer: React.FC = () => {
-  const [pricingModal, setPricingModal] = useState<'implant' | 'stent' | null>(null);
   const [legalModal, setLegalModal] = useState<'privacy' | 'biomedical' | 'sitemap' | null>(null);
 
   return (
@@ -64,24 +63,7 @@ export const Footer: React.FC = () => {
             80+ bed multi-specialty hospital offering treatment at CGHS rates — affordable healthcare for everyone.
           </p>
 
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => setPricingModal('implant')}
-              className="px-4 py-2 rounded-full border border-[#006c28]/50 text-[#006c28] text-[11px] font-bold uppercase tracking-wide hover:bg-[#006c28] hover:text-white transition-colors"
-            >
-              Our Implant Pricing
-            </button>
-            <button
-              type="button"
-              onClick={() => setPricingModal('stent')}
-              className="px-4 py-2 rounded-full border border-[#f1624b]/50 text-[#f1624b] text-[11px] font-bold uppercase tracking-wide hover:bg-[#f1624b] hover:text-white transition-colors"
-            >
-              Cardiac Stent Pricing
-            </button>
-          </div>
-
-          <div className="mt-6 flex items-center gap-2">
+          <div className="mt-4 flex items-center gap-2">
             {[
               { icon: Facebook, label: 'Facebook' },
               { icon: Instagram, label: 'Instagram' },
@@ -271,104 +253,6 @@ export const Footer: React.FC = () => {
           </button>
         </div>
       </div>
-
-      {/* Pricing Modal */}
-      <AnimatePresence>
-        {pricingModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-            onClick={() => setPricingModal(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden"
-            >
-              <div className="bg-[#006c28] text-white px-5 py-4 flex items-center justify-between">
-                <h4 className="font-bold text-sm sm:text-base">
-                  {pricingModal === 'implant'
-                    ? 'Orthopaedic Implant Pricing'
-                    : 'Cardiac Stent Ceiling Pricing'}
-                </h4>
-                <button
-                  type="button"
-                  onClick={() => setPricingModal(null)}
-                  className="p-1 rounded-full hover:bg-white/20"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <div className="p-6 text-sm text-[#333333] space-y-4">
-                <p className="text-xs text-[#666666]">
-                  Standardized, transparent ceiling rates published in compliance with regulatory pricing guidelines.
-                </p>
-                {pricingModal === 'implant' ? (
-                  <table className="w-full text-xs border border-black/8 rounded-xl overflow-hidden">
-                    <thead className="bg-[#f1f1f1] text-[#004448]">
-                      <tr>
-                        <th className="p-3 text-left">Implant Category</th>
-                        <th className="p-3 text-right">Indicative Price</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-t border-black/6">
-                        <td className="p-3">Cobalt-Chromium Primary Knee Implant</td>
-                        <td className="p-3 text-right font-bold">₹54,720</td>
-                      </tr>
-                      <tr className="border-t border-black/6">
-                        <td className="p-3">Titanium Alloy Knee System</td>
-                        <td className="p-3 text-right font-bold">₹68,500</td>
-                      </tr>
-                      <tr className="border-t border-black/6">
-                        <td className="p-3">Uncemented Modular Hip Prosthesis</td>
-                        <td className="p-3 text-right font-bold">₹74,200</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                ) : (
-                  <table className="w-full text-xs border border-black/8 rounded-xl overflow-hidden">
-                    <thead className="bg-[#f1f1f1] text-[#004448]">
-                      <tr>
-                        <th className="p-3 text-left">Coronary Stent Type</th>
-                        <th className="p-3 text-right">Ceiling Rate (Incl. GST)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-t border-black/6">
-                        <td className="p-3">Bare Metal Stent (BMS)</td>
-                        <td className="p-3 text-right font-bold">₹10,620</td>
-                      </tr>
-                      <tr className="border-t border-black/6">
-                        <td className="p-3">Drug-Eluting Stent (DES)</td>
-                        <td className="p-3 text-right font-bold">₹38,200</td>
-                      </tr>
-                      <tr className="border-t border-black/6">
-                        <td className="p-3">Bioresorbable Vascular Scaffold (BVS)</td>
-                        <td className="p-3 text-right font-bold">₹38,200</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                )}
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setPricingModal(null)}
-                    className="px-5 py-2 rounded-full bg-[#006c28] text-white text-xs font-bold"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Legal Modal */}
       <AnimatePresence>

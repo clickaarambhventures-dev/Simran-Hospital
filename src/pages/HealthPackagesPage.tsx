@@ -50,40 +50,30 @@ export const HealthPackagesPage: React.FC = () => {
 
       <div className="max-w-[1240px] mx-auto px-4 mt-8">
         <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-7">
-          {HEALTH_PACKAGES.map((pkg) => {
-            const discount = Math.round(((pkg.originalPrice - pkg.price) / pkg.originalPrice) * 100);
-            return (
-              <StaggerItem key={pkg.id}>
-                <div className="h-full bg-white rounded-3xl shadow-2xs hover:shadow-xl transition-all duration-300 border border-black/6 overflow-hidden flex flex-col justify-between">
-                  <div>
-                    <div className="bg-gradient-to-r from-[#004448] to-[#006c28] text-white p-6 flex items-start justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase">
-                            {pkg.testsCount} Tests
-                          </span>
-                          {pkg.badge && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#f1624b] text-[11px] font-bold uppercase">
-                              {pkg.badge}
-                            </span>
-                          )}
-                        </div>
-                        <h2 className="text-xl font-bold">{pkg.name}</h2>
-                        <p className="text-xs text-white/90 mt-1">{pkg.subtitle}</p>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <p className="text-xs line-through text-white/70">
-                          ₹{pkg.originalPrice.toLocaleString('en-IN')}
-                        </p>
-                        <p className="text-2xl font-extrabold">
-                          ₹{pkg.price.toLocaleString('en-IN')}
-                        </p>
-                        <span className="inline-block px-2 py-0.5 rounded-full bg-white text-[#006c28] text-[10px] font-extrabold">
-                          SAVE {discount}%
+          {HEALTH_PACKAGES.map((pkg) => (
+            <StaggerItem key={pkg.id}>
+              <div className="h-full bg-white rounded-3xl shadow-2xs hover:shadow-xl transition-all duration-300 border border-black/6 overflow-hidden flex flex-col justify-between">
+                <div>
+                  <div className="bg-gradient-to-r from-[#004448] to-[#006c28] text-white p-6 flex items-start justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase">
+                          {pkg.testsCount} Tests
                         </span>
+                        {pkg.badge && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#f1624b] text-[11px] font-bold uppercase">
+                            {pkg.badge}
+                          </span>
+                        )}
                       </div>
+                      <h2 className="text-xl font-bold">{pkg.name}</h2>
+                      <p className="text-xs text-white/90 mt-1">{pkg.subtitle}</p>
                     </div>
+
+                    <span className="shrink-0 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold uppercase">
+                      CGHS Rates
+                    </span>
+                  </div>
 
                     <div className="p-6">
                       <div className="flex flex-wrap gap-4 text-xs text-[#555555] pb-4 mb-4 border-b border-black/5">
@@ -129,8 +119,7 @@ export const HealthPackagesPage: React.FC = () => {
                   </div>
                 </div>
               </StaggerItem>
-            );
-          })}
+          ))}
         </StaggerGroup>
       </div>
 
@@ -173,8 +162,7 @@ export const HealthPackagesPage: React.FC = () => {
                     Booking Confirmed ({bookedRef})
                   </h4>
                   <p className="text-xs text-[#666666] leading-relaxed">
-                    Your <strong>{selectedPackage.name}</strong> (₹
-                    {selectedPackage.price.toLocaleString('en-IN')}) is scheduled for{' '}
+                    Your <strong>{selectedPackage.name}</strong> (CGHS Rates) is scheduled for{' '}
                     <strong>{preferredDate}</strong> ({collectionType}). Our phlebotomy team will call{' '}
                     <strong>{phone}</strong> shortly.
                   </p>
@@ -189,9 +177,9 @@ export const HealthPackagesPage: React.FC = () => {
               ) : (
                 <form onSubmit={handleBookPackage} className="p-6 space-y-4">
                   <div className="bg-[#f8fafb] border border-black/5 rounded-2xl p-3.5 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#004448]">Package Fee</span>
-                    <span className="text-base font-extrabold text-[#006c28]">
-                      ₹{selectedPackage.price.toLocaleString('en-IN')}
+                    <span className="font-semibold text-[#004448]">Billing Standard</span>
+                    <span className="text-xs font-extrabold text-[#006c28] uppercase">
+                      CGHS Rates
                     </span>
                   </div>
 

@@ -281,7 +281,7 @@ export const FindDoctorPage: React.FC = () => {
                       <div className="doctor-green-bg relative h-40 px-5 pt-5 flex items-end justify-between overflow-hidden">
                         <div className="text-white pb-4 z-10 max-w-[62%]">
                           <span className="inline-block px-2.5 py-0.5 rounded-full bg-black/20 text-[10px] font-bold uppercase tracking-wider mb-2">
-                            {doc.experience} • ₹{doc.consultationFee}
+                            {doc.experience}
                           </span>
                           <h2 className="text-lg font-bold leading-snug">{doc.name}</h2>
                           <p className="text-xs text-white/95 font-medium mt-0.5 line-clamp-2">
@@ -420,8 +420,7 @@ export const FindDoctorPage: React.FC = () => {
                   <div className="sm:col-span-2 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-[#f1624b]" />
                     <span>
-                      <strong>OPD Schedule:</strong> {profileDoctor.opdTiming} (Fee: ₹
-                      {profileDoctor.consultationFee})
+                      <strong>OPD Schedule:</strong> {profileDoctor.opdTiming}
                     </span>
                   </div>
                 </div>

@@ -75,15 +75,15 @@ const AppShell: React.FC = () => {
     }
   }, [location.pathname, location.hash]);
 
+  const cleanPath = location.pathname.replace(/\/+$/, '') || '/';
   const isStandaloneWindow =
-    location.pathname === '/reception-login' ||
-    location.pathname === '/news-media-portal';
+    cleanPath === '/reception-login' || cleanPath === '/news-media-portal';
 
   if (isStandaloneWindow) {
     return (
       <Routes location={location}>
-        <Route path="/reception-login" element={<ReceptionLoginPage />} />
-        <Route path="/news-media-portal" element={<NewsPortalPage />} />
+        <Route path="/reception-login/*" element={<ReceptionLoginPage />} />
+        <Route path="/news-media-portal/*" element={<NewsPortalPage />} />
       </Routes>
     );
   }

@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/images/simran-logo.png" />
     <title>SIMRAN HOSPITAL | Care • Compassion • Commitment</title>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var route = params.get('__route');
+        if (route) {
+          window.history.replaceState(null, '', route);
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

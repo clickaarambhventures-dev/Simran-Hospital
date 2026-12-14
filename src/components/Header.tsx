@@ -122,7 +122,7 @@ export const Header: React.FC = () => {
         ...HEALTH_PACKAGES.slice(0, 2).map((p) => ({
           type: 'Package',
           title: p.name,
-          subtitle: `₹${p.price.toLocaleString('en-IN')} • ${p.testsCount} Tests`,
+          subtitle: `${p.testsCount} Tests • CGHS Rates`,
           to: '/health-lab-packages',
         })),
       ];
@@ -169,7 +169,7 @@ export const Header: React.FC = () => {
       .map((p) => ({
         type: 'Package',
         title: p.name,
-        subtitle: `₹${p.price.toLocaleString('en-IN')} • ${p.testsCount} Tests`,
+        subtitle: `${p.testsCount} Tests • CGHS Rates`,
         to: '/health-lab-packages',
       }));
 

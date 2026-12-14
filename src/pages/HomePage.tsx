@@ -422,7 +422,7 @@ export const HomePage: React.FC = () => {
               {[
                 {
                   title: 'Treatment at CGHS Rates',
-                  desc: 'Affordable, transparent healthcare pricing designed for every family.',
+                  desc: 'Affordable treatment at CGHS rates designed for every family.',
                 },
                 {
                   title: '6 Core Clinical Departments',
