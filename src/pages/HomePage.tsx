@@ -8,9 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  ExternalLink,
   HeartPulse,
-  Lock,
   Search,
   ShieldCheck,
   Sparkles,
@@ -585,7 +583,7 @@ export const HomePage: React.FC = () => {
                   Book an Appointment
                 </h2>
                 <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-xl">
-                  Schedule your visit across Gynaecology, General Medicine, Pediatrics, Emergency, Trauma, or Critical Care (ICU). Patients can book online, or hospital staff can open the dedicated <strong>Reception Login</strong> window to book and manage appointments.
+                  Schedule your visit across Gynaecology, General Medicine, Pediatrics, Emergency, Trauma, or Critical Care (ICU) at affordable CGHS rates.
                 </p>
 
                 <div className="flex flex-wrap gap-3 pt-2">
@@ -595,15 +593,6 @@ export const HomePage: React.FC = () => {
                   >
                     <CalendarCheck className="w-4 h-4 text-[#006c28]" />
                     Book Appointment
-                  </Link>
-                  <Link
-                    to="/reception-login"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#f1624b] hover:bg-[#e53d34] text-white text-xs sm:text-sm font-bold shadow-md transition-colors"
-                  >
-                    <Lock className="w-4 h-4" />
-                    Reception Login <ExternalLink className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>

@@ -1,10 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Mail, MapPin, MessageSquareHeart, Phone, Stethoscope } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageSquareHeart,
+  Phone,
+  Stethoscope,
+} from 'lucide-react';
 import { SPECIALTIES } from '../data/specialties';
 import { Reveal } from '../components/MotionPrimitives';
 
 type ContactTab = 'general' | 'feedback' | 'expert';
+
+const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/simranhospital1970@gmail.com';
+const FORMSUBMIT_ACTION = 'https://formsubmit.co/simranhospital1970@gmail.com';
+
+const TAB_LABELS: Record<ContactTab, string> = {
+  general: 'Contact Us',
+  expert: 'Ask an Expert',
+  feedback: 'Patient Feedback',
+};
 
 export const ContactPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -19,18 +37,84 @@ export const ContactPage: React.FC = () => {
   const [department, setDepartment] = useState(SPECIALTIES[0].title);
   const [message, setMessage] = useState('');
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submittedPhone, setSubmittedPhone] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     const t = searchParams.get('tab') as ContactTab;
     if (t && ['general', 'feedback', 'expert'].includes(t)) {
       setActiveTab(t);
       setSubmittedRef(null);
+      setSubmitError(null);
     }
   }, [searchParams]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmittedRef(`INQ-${Math.floor(10000 + Math.random() * 90000)}`);
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const ticketId = `INQ-${Math.floor(10000 + Math.random() * 90000)}`;
+    const inquiryLabel = TAB_LABELS[activeTab];
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    const payload: Record<string, string> = {
+      ticketId,
+      inquiryType: inquiryLabel,
+      name: trimmedName,
+      phone: trimmedPhone,
+      email: trimmedEmail || 'Not provided',
+      department,
+      message: trimmedMessage,
+      _subject: `[Simran Hospital - ${inquiryLabel}] ${ticketId} from ${trimmedName}`,
+      _template: 'table',
+      _captcha: 'false',
+    };
+
+    if (trimmedEmail) {
+      payload._replyto = trimmedEmail;
+    }
+
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json().catch(() => null);
+      const isSuccess =
+        response.ok &&
+        (data?.success === true || data?.success === 'true');
+
+      if (!isSuccess) {
+        const serverMsg =
+          typeof data?.message === 'string' && data.message.trim().length > 0
+            ? data.message
+            : 'Unable to send your message right now. Please try again or call +91 90655 17126.';
+        setSubmitError(serverMsg);
+        return;
+      }
+
+      setSubmittedPhone(trimmedPhone);
+      setSubmittedRef(ticketId);
+      setMessage('');
+    } catch {
+      setSubmitError(
+        'Network error while sending your message. Please check your internet connection or call +91 90655 17126.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -65,6 +149,7 @@ export const ContactPage: React.FC = () => {
                 onClick={() => {
                   setActiveTab(id);
                   setSubmittedRef(null);
+                  setSubmitError(null);
                 }}
                 className={`py-4 px-2 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
                   activeTab === id
@@ -86,18 +171,20 @@ export const ContactPage: React.FC = () => {
                   Thank You! Ticket {submittedRef} Received
                 </h2>
                 <p className="text-sm text-[#666666] max-w-md mx-auto">
-                  Our Simran Hospital coordinator will review your{' '}
+                  Your{' '}
                   {activeTab === 'feedback'
                     ? 'feedback'
                     : activeTab === 'expert'
                     ? 'clinical query'
                     : 'inquiry'}{' '}
-                  and respond on <strong>{phone}</strong> within 2 business hours.
+                  details have been sent to our hospital desk. Our Simran Hospital coordinator will
+                  respond on <strong>{submittedPhone || phone}</strong> within 2 business hours.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmittedRef(null);
+                    setSubmitError(null);
                     setMessage('');
                   }}
                   className="px-6 py-2.5 rounded-full bg-[#006c28] text-white text-xs font-bold uppercase"
@@ -106,12 +193,36 @@ export const ContactPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form
+                action={FORMSUBMIT_ACTION}
+                method="POST"
+                onSubmit={handleSubmit}
+                className="space-y-4"
+              >
                 <h2 className="text-lg font-bold text-[#004448]">
                   {activeTab === 'general' && 'Send Us a Message'}
                   {activeTab === 'expert' && 'Ask a Simran Specialist'}
                   {activeTab === 'feedback' && 'Share Your Hospital Experience'}
                 </h2>
+
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-2xl border border-[#f1624b]/30 bg-[#f1624b]/8 px-4 py-3 text-xs text-[#9c2a18]"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#f1624b]" />
+                    <div className="space-y-1">
+                      <p className="font-semibold">{submitError}</p>
+                      {submitError.toLowerCase().includes('activat') && (
+                        <p className="text-[11px] text-[#666666]">
+                          Note: On first use, FormSubmit sends a one-time activation email to{' '}
+                          <strong>simranhospital1970@gmail.com</strong>. Open that email and click{' '}
+                          <em>Activate Form</em> to enable direct inbox delivery.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -120,6 +231,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="text"
+                      name="name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -133,6 +245,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="tel"
+                      name="phone"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
@@ -149,6 +262,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="email"
+                      name="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
@@ -160,6 +274,7 @@ export const ContactPage: React.FC = () => {
                       Department
                     </label>
                     <select
+                      name="department"
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
                       className="w-full border border-black/10 rounded-xl px-3.5 py-2.5 text-sm bg-[#f8fafb] focus:outline-none focus:border-[#006c28]"
@@ -182,6 +297,7 @@ export const ContactPage: React.FC = () => {
                       : 'Message *'}
                   </label>
                   <textarea
+                    name="message"
                     rows={4}
                     required
                     value={message}
@@ -193,9 +309,17 @@ export const ContactPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-7 py-3 rounded-full bg-[#006c28] hover:bg-[#004448] text-white text-xs font-bold uppercase tracking-wide transition-colors"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#006c28] hover:bg-[#004448] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wide transition-colors"
                 >
-                  Submit {activeTab === 'feedback' ? 'Feedback' : 'Inquiry'}
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>Submit {activeTab === 'feedback' ? 'Feedback' : 'Inquiry'}</>
+                  )}
                 </button>
               </form>
             )}

@@ -155,16 +155,6 @@ export const Footer: React.FC = () => {
             </li>
             <li>
               <Link
-                to="/reception-login"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#006c28] hover:underline underline-offset-4"
-              >
-                Reception Login ↗
-              </Link>
-            </li>
-            <li>
-              <Link
                 to="/news-media-portal"
                 target="_blank"
                 rel="noopener noreferrer"

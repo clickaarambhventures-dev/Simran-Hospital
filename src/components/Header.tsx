@@ -46,7 +46,6 @@ const CONTACT_LINKS = [
   { label: 'Ask an Expert', to: '/contact-us?tab=expert', external: false },
   { label: 'Patient Feedback', to: '/contact-us?tab=feedback', external: false },
   { label: 'Careers at Simran', to: '/careers', external: false },
-  { label: 'Reception Login ↗', to: '/reception-login', external: true },
 ];
 
 export const Header: React.FC = () => {
@@ -457,15 +456,6 @@ export const Header: React.FC = () => {
               >
                 <Search className="w-4 h-4" />
               </button>
-
-              <Link
-                to="/reception-login"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-full border border-[#006c28]/30 text-xs font-bold text-[#006c28] hover:bg-[#006c28] hover:text-white transition-colors"
-              >
-                Reception Login ↗
-              </Link>
 
               <Link
                 to="/book-an-appointment"

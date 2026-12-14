@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarCheck,
@@ -199,15 +199,6 @@ export const BookAppointmentPage: React.FC = () => {
                 </span>
               </button>
             </div>
-
-            <Link
-              to="/reception-login"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2.5 rounded-full border border-[#006c28]/35 bg-white text-[#006c28] hover:bg-[#006c28] hover:text-white text-xs font-bold transition-colors"
-            >
-              Reception Login ↗
-            </Link>
           </div>
         </div>
       </section>
