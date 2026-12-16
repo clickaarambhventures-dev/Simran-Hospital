@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Lenis from 'lenis';
 import { Header } from './components/Header';
@@ -9,14 +9,11 @@ import { PageTransition, ScrollProgressBar } from './components/MotionPrimitives
 import { HomePage } from './pages/HomePage';
 import { FindDoctorPage } from './pages/FindDoctorPage';
 import { BookAppointmentPage } from './pages/BookAppointmentPage';
-import { HealthPackagesPage } from './pages/HealthPackagesPage';
 import { SpecialtyDetailPage } from './pages/SpecialtyDetailPage';
 import { OverviewPage } from './pages/OverviewPage';
-import { NewsMediaPage } from './pages/NewsMediaPage';
 import { ContactPage } from './pages/ContactPage';
-import { CareersPage, ParamedicsPage } from './pages/ParamedicsCareersPage';
+import { CareersPage } from './pages/ParamedicsCareersPage';
 import { ReceptionLoginPage } from './pages/ReceptionLoginPage';
-import { NewsPortalPage } from './pages/NewsPortalPage';
 
 const AppShell: React.FC = () => {
   const location = useLocation();
@@ -76,14 +73,12 @@ const AppShell: React.FC = () => {
   }, [location.pathname, location.hash]);
 
   const cleanPath = location.pathname.replace(/\/+$/, '') || '/';
-  const isStandaloneWindow =
-    cleanPath === '/reception-login' || cleanPath === '/news-media-portal';
+  const isStandaloneWindow = cleanPath === '/reception-login';
 
   if (isStandaloneWindow) {
     return (
       <Routes location={location}>
         <Route path="/reception-login/*" element={<ReceptionLoginPage />} />
-        <Route path="/news-media-portal/*" element={<NewsPortalPage />} />
       </Routes>
     );
   }
@@ -102,9 +97,10 @@ const AppShell: React.FC = () => {
               <Route path="/centres-of-excellence/:slug" element={<SpecialtyDetailPage />} />
               <Route path="/find-a-doctor" element={<FindDoctorPage />} />
               <Route path="/book-an-appointment" element={<BookAppointmentPage />} />
-              <Route path="/health-lab-packages" element={<HealthPackagesPage />} />
-              <Route path="/news-and-media" element={<NewsMediaPage />} />
-              <Route path="/paramedics" element={<ParamedicsPage />} />
+              <Route path="/health-lab-packages" element={<Navigate to="/" replace />} />
+              <Route path="/news-and-media" element={<Navigate to="/" replace />} />
+              <Route path="/news-media-portal/*" element={<Navigate to="/" replace />} />
+              <Route path="/paramedics" element={<Navigate to="/overview" replace />} />
               <Route path="/careers" element={<CareersPage />} />
               <Route path="/contact-us" element={<ContactPage />} />
               <Route path="*" element={<HomePage />} />

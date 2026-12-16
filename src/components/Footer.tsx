@@ -129,38 +129,13 @@ export const Footer: React.FC = () => {
               </li>
             )}
             <li>
-              <Link to="/health-lab-packages" className="hover:text-[#006c28] hover:underline underline-offset-4">
-                Health &amp; Lab Packages
-              </Link>
-            </li>
-            <li>
               <Link to="/overview" className="hover:text-[#006c28] hover:underline underline-offset-4">
                 About Simran Hospital
               </Link>
             </li>
             <li>
-              <Link to="/news-and-media" className="hover:text-[#006c28] hover:underline underline-offset-4">
-                News, Blogs &amp; Testimonials
-              </Link>
-            </li>
-            <li>
-              <Link to="/paramedics" className="hover:text-[#006c28] hover:underline underline-offset-4">
-                Paramedics &amp; Academics
-              </Link>
-            </li>
-            <li>
               <Link to="/careers" className="hover:text-[#006c28] hover:underline underline-offset-4">
                 Careers
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/news-media-portal"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#006c28] hover:underline underline-offset-4"
-              >
-                News &amp; Media Window ↗
               </Link>
             </li>
           </ul>
@@ -297,9 +272,6 @@ export const Footer: React.FC = () => {
                         ? [{ label: 'Find a Doctor', to: '/find-a-doctor' }]
                         : []),
                       { label: 'Book Appointment', to: '/book-an-appointment' },
-                      { label: 'Health/Lab Packages', to: '/health-lab-packages' },
-                      { label: 'News & Media', to: '/news-and-media' },
-                      { label: 'Paramedics', to: '/paramedics' },
                       { label: 'Careers', to: '/careers' },
                       { label: 'Contact Us', to: '/contact-us' },
                     ].map((l) => (

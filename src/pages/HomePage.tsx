@@ -448,12 +448,6 @@ export const HomePage: React.FC = () => {
               >
                 Know More <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link
-                to="/health-lab-packages"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-black/12 text-[#004448] hover:border-[#006c28] hover:text-[#006c28] text-xs font-bold uppercase tracking-wide transition-colors"
-              >
-                Preventive Packages
-              </Link>
             </div>
           </Reveal>
         </div>

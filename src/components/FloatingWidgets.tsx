@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useScroll } from 'framer-motion';
 import {
   ArrowUp,
   CalendarCheck,
-  FlaskConical,
   MessageCircle,
   PhoneCall,
   Send,
@@ -52,7 +51,7 @@ export const FloatingWidgets: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleQuickReply = (topic: 'appointment' | 'doctor' | 'packages' | 'emergency') => {
+  const handleQuickReply = (topic: 'appointment' | 'doctor' | 'emergency') => {
     if (topic === 'appointment') {
       setMessages((prev) => [
         ...prev,
@@ -73,17 +72,6 @@ export const FloatingWidgets: React.FC = () => {
           text: 'Browse 15+ specialists across Heart, Neuro, Ortho, Gastro, Maternity & more.',
           actionLabel: 'Browse Doctors Directory',
           actionTo: '/find-a-doctor',
-        },
-      ]);
-    } else if (topic === 'packages') {
-      setMessages((prev) => [
-        ...prev,
-        { sender: 'user', text: 'Health & Lab Packages' },
-        {
-          sender: 'bot',
-          text: 'Explore Preventive, Cardiac, Gastro & Kidney screening packages at CGHS rates.',
-          actionLabel: 'View Health Packages',
-          actionTo: '/health-lab-packages',
         },
       ]);
     } else {
@@ -133,13 +121,6 @@ export const FloatingWidgets: React.FC = () => {
             actionLabel: 'Book Appointment',
             actionTo: '/book-an-appointment',
           };
-    } else if (lower.includes('lab') || lower.includes('package') || lower.includes('test')) {
-      reply = {
-        sender: 'bot',
-        text: 'See our Preventive, Cardiac, Gastro & Kidney screening packages.',
-        actionLabel: 'Health/Lab Packages',
-        actionTo: '/health-lab-packages',
-      };
     }
     setMessages((prev) => [...prev, { sender: 'user', text: trimmed }, reply]);
   };
@@ -222,13 +203,6 @@ export const FloatingWidgets: React.FC = () => {
                   <UserSearch className="w-3 h-3" /> Find a Doctor
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => handleQuickReply('packages')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f1f1f1] hover:bg-[#006c28] hover:text-white text-[11px] font-semibold transition-colors"
-              >
-                <FlaskConical className="w-3 h-3" /> Packages
-              </button>
               <button
                 type="button"
                 onClick={() => handleQuickReply('emergency')}

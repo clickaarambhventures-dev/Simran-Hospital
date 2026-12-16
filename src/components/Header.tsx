@@ -5,7 +5,6 @@ import {
   ArrowRight,
   CalendarCheck,
   ChevronDown,
-  FlaskConical,
   Mail,
   Menu,
   Phone,
@@ -20,25 +19,12 @@ import {
   UPCOMING_DEPARTMENTS,
 } from '../data/specialties';
 import { DOCTORS, SHOW_DOCTOR_DIRECTORY } from '../data/doctors';
-import { HEALTH_PACKAGES } from '../data/packages';
 import { SMOOTH_EASE } from './MotionPrimitives';
 
 const ABOUT_LINKS = [
   { label: 'Hospital Overview', to: '/overview' },
-  { label: "Chairman's Message", to: '/overview#chairman-message' },
   { label: 'Vision & Mission', to: '/overview#vision-mission' },
   { label: 'Hospital Facilities', to: '/overview#facilities' },
-  { label: 'Insurance & Empanelment', to: '/overview#empanelment' },
-  { label: 'Paramedics & Academics', to: '/paramedics' },
-];
-
-const UPDATES_LINKS = [
-  { label: 'News & Announcements', to: '/news-and-media#news', external: false },
-  { label: 'Health Camps & Events', to: '/news-and-media#events', external: false },
-  { label: 'Doctor Health Blogs', to: '/news-and-media#blog', external: false },
-  { label: 'Patient Speaks', to: '/news-and-media#testimonials', external: false },
-  { label: 'Corporate Overview Film', to: '/news-and-media#corporate-video', external: false },
-  { label: 'News & Media Window ↗', to: '/news-media-portal', external: true },
 ];
 
 const CONTACT_LINKS = [
@@ -118,12 +104,6 @@ export const Header: React.FC = () => {
               to: `/find-a-doctor?q=${encodeURIComponent(d.name)}`,
             }))
           : []),
-        ...HEALTH_PACKAGES.slice(0, 2).map((p) => ({
-          type: 'Package',
-          title: p.name,
-          subtitle: `${p.testsCount} Tests • CGHS Rates`,
-          to: '/health-lab-packages',
-        })),
       ];
     }
 
@@ -159,20 +139,7 @@ export const Header: React.FC = () => {
           }))
       : [];
 
-    const matchedPackages = HEALTH_PACKAGES.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.tests.some((t) => t.toLowerCase().includes(q))
-    )
-      .slice(0, 3)
-      .map((p) => ({
-        type: 'Package',
-        title: p.name,
-        subtitle: `${p.testsCount} Tests • CGHS Rates`,
-        to: '/health-lab-packages',
-      }));
-
-    return [...matchedDoctors, ...matchedSpecs, ...matchedPackages].slice(0, 9);
+    return [...matchedDoctors, ...matchedSpecs].slice(0, 9);
   }, [searchQuery]);
 
   const handleSearchNavigate = (to: string) => {
@@ -207,9 +174,6 @@ export const Header: React.FC = () => {
               </a>
             </div>
             <div className="flex items-center gap-4">
-              <Link to="/health-lab-packages" className="hidden md:inline hover:text-[#006c28] transition-colors">
-                Health Packages
-              </Link>
               <Link to="/careers" className="hover:text-[#006c28] transition-colors">
                 Careers
               </Link>
@@ -356,55 +320,6 @@ export const Header: React.FC = () => {
                 </Link>
               )}
 
-              {/* Packages */}
-              <Link
-                to="/health-lab-packages"
-                className="px-3 py-2 rounded-full hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
-              >
-                Packages
-              </Link>
-
-              {/* News & Media (Dedicated Window) */}
-              <div
-                className="relative"
-                onMouseEnter={() => setOpenMenu('updates')}
-                onMouseLeave={() => setOpenMenu(null)}
-              >
-                <Link
-                  to="/news-and-media"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-full hover:bg-[#f1f1f1] hover:text-[#006c28] transition-colors"
-                >
-                  News &amp; Media <ChevronDown className="w-3.5 h-3.5 opacity-70" />
-                </Link>
-                <AnimatePresence>
-                  {openMenu === 'updates' && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
-                      transition={{ duration: 0.18, ease: SMOOTH_EASE }}
-                      className="absolute left-0 top-full pt-2 w-56 z-50"
-                    >
-                      <div className="bg-white rounded-2xl shadow-xl border border-black/6 p-2">
-                        {UPDATES_LINKS.map((item) => (
-                          <Link
-                            key={item.label}
-                            to={item.to}
-                            target={item.external ? '_blank' : undefined}
-                            rel={item.external ? 'noopener noreferrer' : undefined}
-                            className="block px-3.5 py-2 rounded-xl text-xs font-semibold text-[#004448] hover:bg-[#006c28]/8 hover:text-[#006c28] transition-colors"
-                          >
-                            {item.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
               {/* Contact */}
               <div
                 className="relative"
@@ -450,7 +365,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchModalOpen(true)}
-                aria-label="Search doctors, specialties, or packages"
+                aria-label="Search departments, treatments, or doctors"
                 title="Search (Ctrl+K)"
                 className="w-9 h-9 rounded-full border border-black/10 text-[#004448] hover:border-[#006c28] hover:text-[#006c28] flex items-center justify-center transition-colors"
               >
@@ -526,7 +441,7 @@ export const Header: React.FC = () => {
                       handleSearchNavigate(searchResults[0].to);
                     }
                   }}
-                  placeholder="Search departments, treatments, or lab packages..."
+                  placeholder="Search departments, treatments, or doctors..."
                   className="flex-1 text-sm text-[#004448] placeholder-[#868686] focus:outline-none"
                 />
                 <button
@@ -625,7 +540,7 @@ export const Header: React.FC = () => {
                 </button>
               </div>
 
-              <div className="p-3 grid grid-cols-2 gap-2 border-b border-black/6 bg-[#f8fafb]">
+              <div className="p-3 grid grid-cols-1 gap-2 border-b border-black/6 bg-[#f8fafb]">
                 {SHOW_DOCTOR_DIRECTORY ? (
                   <Link
                     to="/find-a-doctor"
@@ -642,17 +557,9 @@ export const Header: React.FC = () => {
                     className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white border border-black/8 text-[#004448] text-xs font-bold"
                   >
                     <Stethoscope className="w-3.5 h-3.5 text-[#006c28]" />
-                    Departments
+                    Explore Departments
                   </Link>
                 )}
-                <Link
-                  to="/health-lab-packages"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#006c28] text-white text-xs font-bold"
-                >
-                  <FlaskConical className="w-3.5 h-3.5" />
-                  Packages
-                </Link>
               </div>
 
               <div className="flex-1 divide-y divide-black/5 text-sm font-semibold text-[#004448]">
@@ -677,7 +584,6 @@ export const Header: React.FC = () => {
                       { label: 'Upcoming Specialties (Soon)', to: '/centres-of-excellence' },
                     ],
                   },
-                  { key: 'updates', label: 'News & Media', items: UPDATES_LINKS },
                   { key: 'contact', label: 'Contact & Care', items: CONTACT_LINKS },
                 ].map((sec) => (
                   <div key={sec.key}>

@@ -1,9 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import {
-  Award,
   Building2,
-  CheckCircle2,
   Compass,
   Eye,
   HeartPulse,
@@ -11,17 +8,6 @@ import {
   Users,
 } from 'lucide-react';
 import { AnimatedCounter, Reveal, StaggerGroup, StaggerItem } from '../components/MotionPrimitives';
-
-const EMPANELMENTS = [
-  'CGHS & ECHS Healthcare Panels',
-  'ESIC Cashless Beneficiaries',
-  'Star Health & Allied Insurance',
-  'HDFC ERGO Health Insurance',
-  'ICICI Lombard General Insurance',
-  'Bajaj Allianz & Care Health',
-  'MediAssist & Vidal Health TPA',
-  'Public Sector & Corporate Tie-ups',
-];
 
 const FACILITIES = [
   {
@@ -102,25 +88,6 @@ export const OverviewPage: React.FC = () => {
           </section>
         </Reveal>
 
-        <Reveal>
-          <section
-            id="chairman-message"
-            className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xs border border-black/6 border-l-4 border-l-[#006c28]"
-          >
-            <p className="text-xs font-bold uppercase tracking-wider text-[#006c28] mb-1">
-              Leadership Perspective
-            </p>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#004448] mb-4">
-              Chairman&apos;s Message
-            </h2>
-            <blockquote className="text-sm text-[#555555] leading-relaxed italic mb-4">
-              &ldquo;When families walk through the doors of Simran Hospital, they place their deepest trust in our hands. Our responsibility goes far beyond clinical equipment—it lies in listening attentively, explaining every treatment option transparently, and standing beside every patient with dignity and skill.&rdquo;
-            </blockquote>
-            <p className="text-sm font-bold text-[#004448]">Dr. H. S. Oberoi, Chairman &amp; Managing Director</p>
-            <p className="text-xs text-[#868686]">Simran Hospital Group</p>
-          </section>
-        </Reveal>
-
         <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <StaggerItem>
             <div id="vision-mission" className="h-full bg-white rounded-3xl p-6 sm:p-7 shadow-2xs border border-black/6">
@@ -160,42 +127,6 @@ export const OverviewPage: React.FC = () => {
                 >
                   <h3 className="text-sm font-bold text-[#006c28]">{f.title}</h3>
                   <p className="text-xs text-[#555555] leading-relaxed">{f.desc}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        <Reveal>
-          <section
-            id="empanelment"
-            className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xs border border-black/6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-              <div>
-                <h2 className="text-xl font-bold text-[#004448] flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[#006c28]" />
-                  Insurance &amp; Empanelment Partners
-                </h2>
-                <p className="text-xs text-[#666666] mt-1">
-                  Cashless hospitalization support across leading TPAs, government panels, and corporate insurers.
-                </p>
-              </div>
-              <Link
-                to="/contact-us"
-                className="px-5 py-2.5 rounded-full bg-[#006c28] text-white text-xs font-bold uppercase"
-              >
-                Verify TPA Coverage
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {EMPANELMENTS.map((emp) => (
-                <div
-                  key={emp}
-                  className="flex items-center gap-2 p-3.5 rounded-2xl bg-[#f8fafb] border border-black/5 text-xs font-semibold text-[#004448]"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-[#006c28] shrink-0" />
-                  <span>{emp}</span>
                 </div>
               ))}
             </div>
